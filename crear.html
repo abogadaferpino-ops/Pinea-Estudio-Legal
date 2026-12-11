@@ -9,11 +9,12 @@
   <link rel="icon" href="assets/img/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261211">
-  <script src="config.js?v=20261211" defer></script>
-  <script src="assets/js/configuracion.js?v=20261211" defer></script>
-  <script src="assets/js/app.js?v=20261211" defer></script>
-  <script src="assets/js/crear.js?v=20261211" defer></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261211b">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=DM+Serif+Display&family=Libre+Baskerville&family=Sora:wght@600&family=Lora:wght@600&family=Playfair+Display:wght@500&display=swap">
+  <script src="config.js?v=20261211b" defer></script>
+  <script src="assets/js/configuracion.js?v=20261211b" defer></script>
+  <script src="assets/js/app.js?v=20261211b" defer></script>
+  <script src="assets/js/crear.js?v=20261211b" defer></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -23,16 +24,18 @@
     <div class="contenedor">
       <p class="eyebrow">Para abogados independientes</p>
       <h1>Crea tu despacho en línea.</h1>
-      <p class="intro">Tus clientes eligen, pagan, agendan y aceptan tu carta de encargo desde el celular. Llena 4 pasos y te damos una liga que ya funciona; mira cómo queda en la vista previa.</p>
+      <p class="intro">Tus clientes eligen, pagan, agendan y aceptan tu carta de encargo desde el celular. Elige tu estilo, colores e imágenes, escribe tu presentación y te damos una liga que ya funciona. Mira cómo queda en la vista previa mientras llenas.</p>
 
       <div class="crear-grid">
         <!-- ===================== FORMULARIO ===================== -->
         <section aria-label="Formulario">
           <ol class="pasos-crear" id="pasos-crear">
-            <li><button type="button" data-ir="1">1 · Tus datos</button></li>
-            <li><button type="button" data-ir="2">2 · Servicios</button></li>
-            <li><button type="button" data-ir="3">3 · Ligas</button></li>
-            <li><button type="button" data-ir="4">4 · Reglas</button></li>
+            <li><button type="button" data-ir="1">1 · Datos</button></li>
+            <li><button type="button" data-ir="2">2 · Marca</button></li>
+            <li><button type="button" data-ir="3">3 · Tu página</button></li>
+            <li><button type="button" data-ir="4">4 · Servicios</button></li>
+            <li><button type="button" data-ir="5">5 · Ligas</button></li>
+            <li><button type="button" data-ir="6">6 · Reglas</button></li>
           </ol>
 
           <form id="form-crear" class="form" novalidate>
@@ -89,35 +92,117 @@
                 <span class="error" id="f-instagram-error"></span>
               </div>
               <div class="campo">
-                <label for="f-logo">Logo: liga de la imagen <span class="ayuda">(opcional)</span></label>
-                <input id="f-logo" name="logo" type="url" inputmode="url" placeholder="https://… .png o .svg" aria-describedby="f-logo-ayuda f-logo-error">
-                <span class="ayuda" id="f-logo-ayuda">Si no tienes, usamos tus iniciales. Debe empezar con https:// y abrir directo la imagen.</span>
-                <span class="error" id="f-logo-error"></span>
-              </div>
-              <div class="campo">
-                <label for="f-color">Color principal</label>
-                <div class="color-fila">
-                  <input id="f-color" name="color" type="color" value="#6b855d" aria-describedby="f-color-error">
-                  <input id="f-color-hex" type="text" maxlength="7" value="#6b855d" aria-label="Color en código hexadecimal" style="max-width:130px">
-                  <div class="muestras" id="muestras" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-                </div>
-                <span class="ayuda">Con él calculamos el resto de la paleta. Debe ser lo bastante oscuro para leer texto blanco encima.</span>
-                <span class="error" id="f-color-error"></span>
+                <label for="f-horario">Horario de atención <span class="ayuda">(opcional)</span></label>
+                <input id="f-horario" name="horario" type="text" placeholder="Ej. Lunes a viernes, 9:00 a 18:00" aria-describedby="f-horario-error">
+                <span class="error" id="f-horario-error"></span>
               </div>
             </fieldset>
 
-            <!-- Paso 2 -->
+            <!-- Paso 2: marca -->
             <fieldset class="paso-crear" data-paso="2" hidden>
-              <legend class="sr-only">Paso 2: tus servicios</legend>
+              <legend class="sr-only">Paso 2: tu marca</legend>
+              <h2>Tu marca</h2>
+              <p class="ayuda">Así se va a ver tu página. Cambia lo que quieras y míralo en la vista previa.</p>
+
+              <div class="campo">
+                <span class="etiqueta" id="lbl-estilo">Forma de presentación</span>
+                <div class="opciones-visuales" id="op-estilo" role="radiogroup" aria-labelledby="lbl-estilo"></div>
+              </div>
+
+              <div class="campo">
+                <span class="etiqueta">Colores de tu marca</span>
+                <p class="ayuda" style="margin:0">Empieza con una paleta y ajusta cada color, o pon los de tu logo.</p>
+                <div class="paletas" id="paletas"></div>
+                <div class="colores-grid" id="colores"></div>
+                <button type="button" class="btn-texto neutro" id="btn-derivar" style="justify-self:start">Calcular los demás a partir del color principal</button>
+                <span class="error" id="colores-error"></span>
+              </div>
+
+              <div class="campo">
+                <span class="etiqueta" id="lbl-tipo">Tipografía</span>
+                <div class="opciones-visuales tipos" id="op-tipografia" role="radiogroup" aria-labelledby="lbl-tipo"></div>
+              </div>
+
+              <div class="campo">
+                <span class="etiqueta" id="lbl-botones">Forma de botones y esquinas</span>
+                <div class="opciones" id="op-botones" role="radiogroup" aria-labelledby="lbl-botones">
+                  <label><input type="radio" name="botones" value="redondos" checked> <span class="muestra-btn" style="border-radius:999px">Redondos</span></label>
+                  <label><input type="radio" name="botones" value="suaves"> <span class="muestra-btn" style="border-radius:10px">Suaves</span></label>
+                  <label><input type="radio" name="botones" value="rectos"> <span class="muestra-btn" style="border-radius:2px">Rectos</span></label>
+                </div>
+              </div>
+
+              <h3 style="margin-top:8px">Imágenes</h3>
+              <p class="ayuda" style="margin:0">Súbelas desde tu celular o computadora (las hacemos ligeras) o pega la liga de una imagen que ya esté en internet. Todas son opcionales.</p>
+              <div id="imagenes-marca" class="form"></div>
+            </fieldset>
+
+            <!-- Paso 3: tu página -->
+            <fieldset class="paso-crear" data-paso="3" hidden>
+              <legend class="sr-only">Paso 3: tu página</legend>
+              <h2>Tu página</h2>
+              <p class="ayuda">Escribe tu presentación con tus palabras y elige qué secciones lleva tu página y en qué orden. Lo que dejes vacío usa el texto de ejemplo gris.</p>
+              <div class="seccion-editor abierta">
+                <h3 style="margin:0">Portada (lo primero que ven)</h3>
+                <div class="campo">
+                  <label for="p-hero-etiqueta">Frase pequeña de arriba</label>
+                  <input id="p-hero-etiqueta" type="text" data-path="hero.etiqueta" maxlength="60" aria-describedby="p-hero-etiqueta-error">
+                  <span class="error" id="p-hero-etiqueta-error"></span>
+                </div>
+                <div class="campo">
+                  <label for="p-hero-titulo">Título principal</label>
+                  <textarea id="p-hero-titulo" rows="2" data-path="hero.titulo" maxlength="140" aria-describedby="p-hero-titulo-error"></textarea>
+                  <span class="error" id="p-hero-titulo-error"></span>
+                </div>
+                <div class="campo">
+                  <label for="p-hero-texto">Presentación</label>
+                  <textarea id="p-hero-texto" rows="3" data-path="hero.texto" maxlength="400" aria-describedby="p-hero-texto-error"></textarea>
+                  <span class="error" id="p-hero-texto-error"></span>
+                </div>
+                <div class="dos-col">
+                  <div class="campo">
+                    <label for="p-hero-boton">Texto del botón principal</label>
+                    <input id="p-hero-boton" type="text" data-path="hero.boton" maxlength="30">
+                  </div>
+                  <div class="campo">
+                    <label for="p-hero-boton2">Texto del botón de asesoría</label>
+                    <input id="p-hero-boton2" type="text" data-path="hero.boton2" maxlength="30">
+                  </div>
+                </div>
+                <div class="campo">
+                  <span class="etiqueta">Tres frases cortas con palomita <span class="ayuda">(opcionales)</span></span>
+                  <div class="tres-col">
+                    <input type="text" data-path="hero.notas.0" maxlength="30" aria-label="Frase corta 1">
+                    <input type="text" data-path="hero.notas.1" maxlength="30" aria-label="Frase corta 2">
+                    <input type="text" data-path="hero.notas.2" maxlength="30" aria-label="Frase corta 3">
+                  </div>
+                </div>
+              </div>
+              <h3 style="margin:8px 0 0">Secciones</h3>
+              <p class="ayuda" style="margin:0">Palomea las que quieres mostrar y ordénalas con las flechas. El «nombre en el menú» es la pestaña de arriba; déjalo vacío si no quieres que aparezca ahí.</p>
+              <div id="lista-secciones" class="form"></div>
+              <span class="error" id="secciones-error"></span>
+            </fieldset>
+
+            <!-- Paso 4 -->
+            <fieldset class="paso-crear" data-paso="4" hidden>
+              <legend class="sr-only">Paso 4: tus servicios</legend>
               <h2>Tus servicios</h2>
+              <div class="campo">
+                <span class="etiqueta" id="lbl-vista">¿Cómo se muestran?</span>
+                <div class="opciones" role="radiogroup" aria-labelledby="lbl-vista">
+                  <label><input type="radio" name="vistaServicios" value="tarjetas" checked> En tarjetas</label>
+                  <label><input type="radio" name="vistaServicios" value="lista"> En lista</label>
+                </div>
+              </div>
               <p class="ayuda">Escríbelos como los diría tu cliente. Con precio fijo o por rangos se contratan y pagan en línea; «por cotización» solo pide datos.</p>
               <div id="lista-servicios" class="form"></div>
               <button type="button" class="btn btn-borde btn-chico" id="btn-agregar">+ Agregar servicio</button>
             </fieldset>
 
-            <!-- Paso 3 -->
-            <fieldset class="paso-crear" data-paso="3" hidden>
-              <legend class="sr-only">Paso 3: tus ligas</legend>
+            <!-- Paso 5 -->
+            <fieldset class="paso-crear" data-paso="5" hidden>
+              <legend class="sr-only">Paso 5: tus ligas</legend>
               <h2>Tus ligas</h2>
               <p class="aviso aviso-info">Todas son opcionales. Lo que dejes vacío funciona en <strong>modo demostración</strong>: no cobra ni envía correos, para que pruebes tu página primero.</p>
               <div class="campo">
@@ -158,9 +243,9 @@
               </details>
             </fieldset>
 
-            <!-- Paso 4 -->
-            <fieldset class="paso-crear" data-paso="4" hidden>
-              <legend class="sr-only">Paso 4: tus reglas</legend>
+            <!-- Paso 6 -->
+            <fieldset class="paso-crear" data-paso="6" hidden>
+              <legend class="sr-only">Paso 6: tus reglas</legend>
               <h2>Tus reglas</h2>
               <p class="ayuda">Con esto se llenan tu carta de encargo y tus términos de contratación.</p>
               <div class="dos-col">
@@ -203,7 +288,7 @@
             </fieldset>
 
             <!-- Resultado -->
-            <section class="paso-crear resultado-final" data-paso="5" hidden aria-labelledby="t-listo" tabindex="-1">
+            <section class="paso-crear resultado-final" data-paso="7" hidden aria-labelledby="t-listo" tabindex="-1">
               <h2 id="t-listo">¡Tu página está lista!</h2>
               <p>Esta liga ya funciona: compártela con tus clientes, ponla en tu Instagram o en tu firma de correo.</p>
               <div class="campo">
@@ -214,6 +299,7 @@
                 </div>
                 <span class="ayuda" id="liga-largo"></span>
               </div>
+              <p class="aviso aviso-alerta oculto" id="aviso-largo"></p>
               <div class="botones">
                 <a class="btn btn-primario" id="btn-abrir-liga" href="#" target="_blank" rel="noopener">Abrir mi página</a>
                 <button type="button" class="btn btn-borde" id="btn-descargar">Descargar mi config.js</button>
@@ -231,7 +317,7 @@
                 <ul id="lista-redirecciones" class="ayuda" style="word-break:break-all"></ul>
               </details>
               <p class="ayuda">Para editar después, guarda esta liga: <a id="liga-editar" href="#">editar mi página</a>. Tus cambios también quedan guardados en este navegador.</p>
-              <div class="navegacion"><button type="button" class="btn btn-borde" data-ir="4">← Volver a editar</button></div>
+              <div class="navegacion"><button type="button" class="btn btn-borde" data-ir="6">← Volver a editar</button></div>
             </section>
 
             <div class="navegacion" id="navegacion">

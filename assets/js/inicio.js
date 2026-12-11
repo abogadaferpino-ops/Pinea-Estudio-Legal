@@ -73,7 +73,7 @@ window.PineaConfigLista.then(function () {
 
   /* ---------- Testimonios ---------- */
   var sec = P.$('#testimonios'), lista = P.$('#lista-testimonios');
-  if (sec) {
+  if (sec && !C.pagina) {
     if (!C.secciones.testimonios) {
       sec.remove();
     } else if (lista) {

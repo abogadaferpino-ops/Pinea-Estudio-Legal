@@ -146,8 +146,39 @@ window.PineaConfigLista.then(function () {
     return !primero;
   };
 
+  /* ---------- Diseño elegido en crear.html (config.pagina) ---------- */
+  var G = C.pagina || null;
+  P.pagina = G;
+  var TIPOS = {
+    clasica: ["'Playfair Display', Georgia, serif", "'Montserrat', system-ui, sans-serif", 'family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600'],
+    elegante: ["'Cormorant Garamond', Georgia, serif", "'Lato', system-ui, sans-serif", 'family=Cormorant+Garamond:wght@500;600;700&family=Lato:wght@400;700'],
+    moderna: ["'DM Serif Display', Georgia, serif", "'DM Sans', system-ui, sans-serif", 'family=DM+Serif+Display&family=DM+Sans:wght@400;500;700'],
+    sobria: ["'Libre Baskerville', Georgia, serif", "'Source Sans 3', system-ui, sans-serif", 'family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;600;700'],
+    contemporanea: ["'Sora', system-ui, sans-serif", "'Inter', system-ui, sans-serif", 'family=Sora:wght@500;600&family=Inter:wght@400;500;600'],
+    cercana: ["'Lora', Georgia, serif", "'Nunito Sans', system-ui, sans-serif", 'family=Lora:wght@500;600&family=Nunito+Sans:wght@400;600;700']
+  };
+  P.TIPOS = TIPOS;
+  if (G && TIPOS[G.tipografia]) {
+    var tp = TIPOS[G.tipografia];
+    C.tipografias = { titulos: tp[0], texto: tp[1], googleFonts: 'https://fonts.googleapis.com/css2?' + tp[2] + '&display=swap' };
+  }
+  if (G) {
+    document.body.classList.add('pagina-propia', 'estilo-' + (G.estilo || 'clasico'), 'botones-' + (G.botones || 'redondos'));
+    if (G.vistaServicios === 'lista') document.body.classList.add('servicios-lista');
+  }
+
   /* ---------- Marca: colores, tipografías, favicon ---------- */
   var raiz = document.documentElement.style;
+  function rgba(hex, a) {
+    var h = String(hex || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+    return 'rgba(' + [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(', ') + ', ' + a + ')';
+  }
+  if (rgba(C.colores.oscuro, 1)) {
+    raiz.setProperty('--texto-suave', rgba(C.colores.oscuro, 0.82));
+    raiz.setProperty('--linea', rgba(C.colores.oscuro, 0.14));
+  }
+  if (rgba(C.colores.fondo, 1)) raiz.setProperty('--fondo-85', rgba(C.colores.fondo, 0.85));
   raiz.setProperty('--oscuro', C.colores.oscuro);
   raiz.setProperty('--acento', C.colores.acento);
   raiz.setProperty('--suave', C.colores.suave);
@@ -188,6 +219,11 @@ window.PineaConfigLista.then(function () {
       if (ico) { ico.type = 'image/svg+xml'; ico.href = 'data:image/svg+xml,' + encodeURIComponent(svg); }
     }
   }
+
+  P.seccionActiva = function (id) {
+    if (!G || !G.secciones) return true;
+    return G.secciones.some(function (x) { return x.id === id && x.activa; });
+  };
 
   /* ---------- Rellenar datos simples desde la configuración ----------
      data-cfg="despacho.nombre"  → texto
@@ -230,10 +266,13 @@ window.PineaConfigLista.then(function () {
   function header() {
     var h = P.$('#header');
     if (!h) return;
-    var enlaces =
-      '<li><a href="index.html#servicios">Servicios</a></li>' +
-      '<li><a href="index.html#como-funciona">Cómo funciona</a></li>' +
-      '<li><a href="index.html#preguntas">Preguntas</a></li>';
+    var enlaces = G && G.secciones
+      ? G.secciones.filter(function (x) { return x.activa && x.menu && x.id !== 'cierre'; }).map(function (x) {
+          return '<li><a href="index.html#' + P.esc(x.id) + '">' + P.esc(x.menu) + '</a></li>';
+        }).join('')
+      : '<li><a href="index.html#servicios">Servicios</a></li>' +
+        '<li><a href="index.html#como-funciona">Cómo funciona</a></li>' +
+        '<li><a href="index.html#preguntas">Preguntas</a></li>';
     var cta = P.principal
       ? '<a class="btn btn-chico btn-primario" href="' + P.urlServicio(P.principal) + '">Agenda tu asesoría</a>'
       : '<a class="btn btn-chico btn-primario" href="cotizar.html">Pide tu cotización</a>';
@@ -285,7 +324,7 @@ window.PineaConfigLista.then(function () {
             '<li><a href="privacidad.html">Aviso de privacidad</a></li>' +
             '<li><a href="terminos.html">Términos de contratación</a></li>' +
             '<li><a href="verificar.html">Verificar una carta de encargo</a></li>' +
-            '<li><a href="index.html#preguntas">Preguntas frecuentes</a></li>' +
+            (!G || P.seccionActiva('preguntas') ? '<li><a href="index.html#preguntas">Preguntas frecuentes</a></li>' : '') +
           '</ul></div>' +
         '</div>' +
         '<div class="footer-legal"><span>© ' + new Date().getFullYear() + ' ' + P.esc(d.nombre) + '</span><span>Precios en pesos mexicanos con IVA incluido.</span></div>' +
@@ -309,6 +348,7 @@ window.PineaConfigLista.then(function () {
     // Franja «¿Eres abogado?»: solo en la página de ejemplo
     var franja = P.$('#franja-abogados');
     if (franja && (esLiga || !(C.secciones && C.secciones.franjaCrear))) franja.remove();
+    if (G) return; // la página propia la arma pagina.js
     var arco = (esLiga || !C.despacho.isotipo) && P.$('.hero-arco');
     if (arco && !C.despacho.isotipo) arco.innerHTML = P.monograma('monograma-grande');
     else if (arco && C.despacho.isotipo) { var im = P.$('img', arco); if (im) im.src = C.despacho.isotipo; }

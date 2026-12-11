@@ -1,13 +1,74 @@
-/* crear.html — «Crea tu despacho en línea»: formulario en 4 pasos, vista previa en vivo y liga final. */
+/* crear.html — «Crea tu despacho en línea»: 6 pasos, vista previa en vivo y liga final. */
 window.PineaConfigLista.then(function () {
   'use strict';
   var P = window.Pinea, CFG = window.PineaConfig, $ = P.$, $$ = P.$$;
   var CLAVE = 'pinea_crear_v1';
+  var ULTIMO = 6; // último paso con datos; el 7 es «¡Listo!»
   var ENTREGABLES = 'Además, después de la asesoría la Abogada envía al Cliente sus documentos y un resumen de lectura rápida.';
   var HONORIFICOS = /^(lic|licda|licdo|abog|mtra|mtro|dra|dr)\.?\s+/i;
 
+  /* ---------- Catálogos ---------- */
+  var ESTILOS = [
+    ['clasico', 'Clásico', 'Texto a la izquierda e imagen en arco.'],
+    ['portada', 'Portada', 'Tu imagen a todo lo ancho, con el texto encima.'],
+    ['dividido', 'Dividido', 'Mitad texto, mitad foto grande, líneas firmes.'],
+    ['minimal', 'Minimal', 'Solo texto, mucho espacio, sin fondos de color.']
+  ];
+  var TIPOS = [
+    ['clasica', 'Clásica', 'Playfair + Montserrat'], ['elegante', 'Elegante', 'Cormorant + Lato'],
+    ['moderna', 'Moderna', 'DM Serif + DM Sans'], ['sobria', 'Sobria', 'Baskerville + Source Sans'],
+    ['contemporanea', 'Contemporánea', 'Sora + Inter'], ['cercana', 'Cercana', 'Lora + Nunito']
+  ];
+  var PALETAS = [
+    ['Marino', { oscuro: '#1c2b3a', acento: '#2f6690', suave: '#d6e4ef', fondo: '#f7fafc' }],
+    ['Vino', { oscuro: '#3b1f2b', acento: '#8c2f4b', suave: '#f0dde3', fondo: '#fcf8f9' }],
+    ['Terracota', { oscuro: '#3d2b24', acento: '#a94f2a', suave: '#f2dccf', fondo: '#fdf8f4' }],
+    ['Esmeralda', { oscuro: '#12332b', acento: '#1f7a5c', suave: '#d3ece2', fondo: '#f6fbf9' }],
+    ['Grafito', { oscuro: '#1f1f1f', acento: '#4f5566', suave: '#e4e4e7', fondo: '#ffffff' }],
+    ['Dorado', { oscuro: '#2b2620', acento: '#8a6d24', suave: '#efe5cc', fondo: '#fdfbf6' }],
+    ['Lavanda', { oscuro: '#2e2a40', acento: '#6b5b95', suave: '#e3def0', fondo: '#faf9fd' }]
+  ];
+  var COLORES = [['acento', 'Principal', 'botones y detalles'], ['oscuro', 'Texto', 'y fondos oscuros'], ['suave', 'Secciones', 'fondos suaves'], ['fondo', 'Fondo', 'general']];
+  var IMGS = {
+    logo: { label: 'Logo', ayuda: 'Con fondo transparente (PNG) se ve mejor. Si no tienes, usamos tus iniciales.', max: 400, q: 0.85, alfa: true, contener: true },
+    portada: { label: 'Imagen principal de la portada', ayuda: 'Una foto tuya, de tu despacho o de tu ciudad. La usan los estilos Clásico, Portada y Dividido.', max: 900, q: 0.5 },
+    foto: { label: 'Tu foto (sección «Sobre ti»)', ayuda: 'Vertical y con buena luz.', max: 480, q: 0.6 }
+  };
+  var IMG_GALERIA = { label: 'Imagen', ayuda: 'Horizontal se ve mejor.', max: 640, q: 0.5 };
+  var NOMBRES = { 'como-funciona': 'Cómo funciona', servicios: 'Servicios', sobre: 'Sobre ti', galeria: 'Galería de imágenes',
+    testimonios: 'Testimonios', preguntas: 'Preguntas frecuentes', contacto: 'Contacto', cierre: 'Cierre (invitación final)' };
+  function seccionesDef() {
+    return [
+      { id: 'como-funciona', activa: true, menu: 'Cómo funciona', etiqueta: 'Cómo funciona', titulo: 'Tres pasos, sin vueltas.', intro: 'Así sabes desde el principio cuánto pagas, cuándo hablamos y qué te llevas.' },
+      { id: 'servicios', activa: true, menu: 'Servicios', etiqueta: 'Servicios', titulo: '¿Qué necesitas resolver?', intro: 'Si tiene precio, contratas en línea; si depende de tu caso, te cotizamos sin costo.' },
+      { id: 'sobre', activa: true, menu: 'Sobre mí', etiqueta: 'Quién te atiende', titulo: '', intro: '' },
+      { id: 'galeria', activa: false, menu: 'Despacho', etiqueta: 'Nuestro despacho', titulo: 'Un espacio para atenderte.', intro: '' },
+      { id: 'testimonios', activa: false, menu: 'Testimonios', etiqueta: 'Testimonios', titulo: 'Lo que dicen mis clientes.', intro: '' },
+      { id: 'preguntas', activa: true, menu: 'Preguntas', etiqueta: 'Preguntas frecuentes', titulo: 'Antes de contratar.', intro: '' },
+      { id: 'contacto', activa: false, menu: 'Contacto', etiqueta: 'Contacto', titulo: 'Hablemos.', intro: 'Escríbeme y te respondo en horario de oficina.' },
+      { id: 'cierre', activa: true, menu: '', etiqueta: 'Siguiente paso', titulo: 'Empieza con una asesoría.', intro: 'Sal con claridad sobre lo que necesitas y cuánto cuesta.' }
+    ];
+  }
+  function preguntasDef() {
+    return [
+      { p: '¿Los precios incluyen IVA?', r: 'Sí. Todos los precios que ves ya incluyen IVA: lo que aparece en pantalla es lo que pagas.' },
+      { p: '¿Puedo reprogramar mi asesoría?', r: '' },
+      { p: '¿Qué pasa después de pagar?', r: 'Te mostramos la liga para agendar tu asesoría. Después de la asesoría te enviamos tus documentos por correo.' },
+      { p: '¿Atienden a distancia?', r: 'Sí. Las asesorías son por videollamada y los documentos llegan a tu correo.' },
+      { p: '¿La asesoría garantiza un resultado?', r: 'No. Te damos la mejor orientación posible con la información que compartes, pero ningún abogado puede prometer un resultado.' }
+    ];
+  }
+  function pasosDef() {
+    return [
+      { titulo: 'Eliges y pagas', texto: 'Con tarjeta o transferencia. El precio ya incluye IVA, sin sorpresas.' },
+      { titulo: 'Agendas tu asesoría', texto: 'Escoges el horario que te acomode y platicamos por videollamada.' },
+      { titulo: 'Recibes tus documentos', texto: 'Por escrito y en palabras claras, para que sepas qué hacer.' }
+    ];
+  }
+
   /* ---------- Utilidades ---------- */
   function limpio(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function limpioLineas(s) { return String(s == null ? '' : s).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim(); }
   function digitos(s) { return String(s || '').replace(/\D/g, ''); }
   function entero(v, ceroValido) {
     var t = String(v == null ? '' : v).replace(/[\s,$]/g, '');
@@ -21,6 +82,16 @@ window.PineaConfigLista.then(function () {
     return limpio(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'servicio';
   }
+  function copia(x) { return JSON.parse(JSON.stringify(x)); }
+  function idDe(path) { return 'p-' + path.replace(/\./g, '-'); }
+  function getPath(o, path) { return path.split('.').reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+  function setPath(o, path, v) {
+    var ks = path.split('.'), last = ks.pop();
+    var t = ks.reduce(function (a, k) { return a == null ? a : a[k]; }, o);
+    if (t) t[last] = v;
+  }
+  function imagenValida(v) { return !v || /^https:\/\/\S+\.\S+$/.test(v) || /^data:image\/(webp|png|jpeg);base64,/.test(v); }
+  function kb(dataUrl) { return Math.round(dataUrl.length * 0.75 / 1024); }
 
   /* ---------- Colores ---------- */
   function rgb(h) { h = h.replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
@@ -33,8 +104,31 @@ window.PineaConfigLista.then(function () {
   function contraste(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
   function colorValido(c) { return /^#[0-9a-f]{6}$/i.test(c); }
   function paleta(c) {
-    if (!colorValido(c)) c = '#6b855d';
+    if (!colorValido(c)) c = '#2f6690';
     return { oscuro: mezcla(c, '#1c1d18', 0.58), acento: c.toLowerCase(), suave: mezcla(c, '#ffffff', 0.6), fondo: mezcla(c, '#ffffff', 0.95) };
+  }
+
+  /* ---------- Imágenes: se achican en el navegador antes de guardarlas ---------- */
+  function comprimir(file, op) {
+    return new Promise(function (ok, no) {
+      if (!file || !/^image\//.test(file.type)) return no(new Error('Ese archivo no es una imagen. Elige una foto JPG, PNG o WEBP.'));
+      if (file.size > 25e6) return no(new Error('La imagen pesa más de 25 MB. Elige una más ligera.'));
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, op.max / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        var x = c.getContext('2d');
+        if (!op.alfa) { x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); }
+        x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        var d = c.toDataURL('image/webp', op.q);
+        if (d.indexOf('data:image/webp') !== 0) d = op.alfa ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', op.q);
+        ok(d);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error('No pudimos leer esa imagen. Prueba con otra (JPG o PNG).')); };
+      img.src = url;
+    });
   }
 
   /* ---------- Estado ---------- */
@@ -46,7 +140,11 @@ window.PineaConfigLista.then(function () {
   }
   function inicial() {
     return {
-      genero: 'f', nombre: '', despacho: '', cedula: '', ciudad: '', whatsapp: '', correo: '', instagram: '', logo: '', color: '#6b855d',
+      genero: 'f', nombre: '', despacho: '', cedula: '', ciudad: '', whatsapp: '', correo: '', instagram: '', horario: '',
+      estilo: 'clasico', tipografia: 'clasica', botones: 'redondos', vistaServicios: 'tarjetas',
+      colores: copia(PALETAS[0][1]), logo: '', portada: '', foto: '',
+      hero: { etiqueta: '', titulo: '', texto: '', boton: 'Elige tu servicio', boton2: 'Agenda tu asesoría', notas: ['IVA incluido', 'Atención a distancia', 'Todo por escrito'] },
+      secciones: seccionesDef(), pasos: pasosDef(), sobreTexto: '', galeria: [], testimonios: [], preguntas: preguntasDef(),
       servicios: [nuevoServicio({ nombre: 'Asesoría legal de 30 minutos',
         descripcion: 'Revisamos tu caso contigo en una videollamada de 30 minutos.',
         recibe: 'Orientación clara y un resumen por escrito con tus siguientes pasos.', precio: '600' })],
@@ -54,24 +152,63 @@ window.PineaConfigLista.then(function () {
       reprogVeces: '1', reprogHoras: '24', entregables: ENTREGABLES, nombreLegal: '', domicilio: '', jurisdiccion: '', revisado: false
     };
   }
-  var est = inicial(), paso = 1, logoFallo = false;
+  /* Asegura que estén todas las secciones (borradores o ligas de una versión anterior) */
+  function completarSecciones(lista) {
+    var def = seccionesDef(), ids = (lista || []).map(function (s) { return s.id; });
+    var r = (lista || []).filter(function (s) { return NOMBRES[s.id]; }).map(function (s) {
+      var d = def.filter(function (x) { return x.id === s.id; })[0];
+      Object.keys(d).forEach(function (k) { if (s[k] == null) s[k] = d[k]; });
+      return s;
+    });
+    def.forEach(function (d) { if (ids.indexOf(d.id) < 0) { if (d.id !== 'servicios' && d.id !== 'cierre') d.activa = false; r.push(d); } });
+    return r;
+  }
+  function migrar(e) {
+    if (e.color) { if (!e.colores || !e._colores) e.colores = paleta(e.color); delete e.color; }
+    e._colores = true;
+    e.secciones = completarSecciones(e.secciones);
+    e.hero = e.hero || inicial().hero;
+    e.hero.notas = (e.hero.notas || []).concat(['', '', '']).slice(0, 3);
+    e.pasos = e.pasos || [];
+    while (e.pasos.length < 3) e.pasos.push({ titulo: '', texto: '' });
+    ['galeria', 'testimonios'].forEach(function (k) { e[k] = e[k] || []; });
+    e.preguntas = e.preguntas || preguntasDef();
+    return e;
+  }
+  var est = inicial(), paso = 1, fallos = {};
 
-  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(est)); } catch (e) {} }
+  function guardar() {
+    try { localStorage.setItem(CLAVE, JSON.stringify(est)); }
+    catch (e) { $('#vista-estado').textContent = 'Tu navegador ya no tiene espacio para guardar el borrador (las imágenes pesan). Tus cambios siguen en esta pestaña.'; }
+  }
   function desdeLocal() {
     try {
       var x = JSON.parse(localStorage.getItem(CLAVE));
-      if (x && x.servicios) { var e = inicial(); Object.keys(x).forEach(function (k) { e[k] = x[k]; }); return e; }
+      if (x && x.servicios) { var e = inicial(); Object.keys(x).forEach(function (k) { e[k] = x[k]; }); return migrar(e); }
     } catch (e) {}
-    return inicial();
+    return migrar(inicial());
   }
   /* Configuración (de una liga) → estado del formulario, para editar */
   function deconstruir(cfg) {
-    var e = inicial(), d = cfg.despacho || {}, c = cfg.contacto || {}, en = cfg.encargo || {}, i = cfg.integraciones || {}, sp = cfg.spei || {};
+    var e = inicial(), d = cfg.despacho || {}, c = cfg.contacto || {}, en = cfg.encargo || {}, i = cfg.integraciones || {}, sp = cfg.spei || {}, g = cfg.pagina;
     e.genero = en.genero === 'm' ? 'm' : 'f';
     e.nombre = d.abogada || ''; e.despacho = d.nombre && d.nombre !== d.abogada ? d.nombre : '';
     e.cedula = d.cedula || ''; e.ciudad = d.ciudad || '';
-    e.whatsapp = String(c.whatsapp || '').replace(/^52/, ''); e.correo = c.correo || ''; e.instagram = c.instagram || '';
-    e.logo = d.logo || ''; e.color = (cfg.colores && cfg.colores.acento) || e.color;
+    e.whatsapp = String(c.whatsapp || '').replace(/^52/, ''); e.correo = c.correo || ''; e.instagram = c.instagram || ''; e.horario = c.horario || '';
+    e.logo = d.logo || ''; e.foto = d.foto && !/foto-abogada\.svg$/.test(d.foto) ? d.foto : '';
+    if (cfg.colores && colorValido(cfg.colores.acento || '')) {
+      e.colores = { acento: cfg.colores.acento, oscuro: cfg.colores.oscuro, suave: cfg.colores.suave, fondo: cfg.colores.fondo };
+    }
+    if (g) {
+      ['estilo', 'tipografia', 'botones', 'vistaServicios'].forEach(function (k) { if (g[k]) e[k] = g[k]; });
+      if (g.hero) { Object.keys(e.hero).forEach(function (k) { if (g.hero[k] != null) e.hero[k] = copia(g.hero[k]); }); e.portada = g.hero.imagen || ''; }
+      if (g.secciones) e.secciones = copia(g.secciones);
+      if (g.pasos) e.pasos = copia(g.pasos);
+      e.sobreTexto = g.sobreTexto || '';
+      e.galeria = copia(g.galeria || []); e.testimonios = copia(g.testimonios || []); e.preguntas = copia(g.preguntas || []);
+    } else if (cfg.sobre) {
+      e.sobreTexto = (cfg.sobre.parrafos || []).join('\n\n');
+    }
     e.servicios = (cfg.servicios || []).map(function (s) {
       return nuevoServicio({ nombre: s.nombre || '', descripcion: s.hacemos || '', recibe: s.recibes || '',
         tipoPrecio: s.tipo === 'cotizacion' ? 'cotizacion' : (s.rangos ? 'rangos' : 'fijo'),
@@ -87,11 +224,27 @@ window.PineaConfigLista.then(function () {
     e.entregables = en.entregables || ENTREGABLES; e.nombreLegal = en.nombreLegal || '';
     e.domicilio = en.domicilio && en.domicilio !== '[DOMICILIO]' ? en.domicilio : '';
     e.jurisdiccion = en.jurisdiccion || ''; e.revisado = !!en.revisado;
-    return e;
+    return migrar(e);
+  }
+
+  /* ---------- Textos sugeridos (lo que se usa si dejan el campo vacío) ---------- */
+  function sinHonorifico(n) { return limpio(n).replace(HONORIFICOS, ''); }
+  function primerNombre() { return sinHonorifico(est.nombre).split(' ')[0] || 'Ana'; }
+  function ciudadTxt() { return limpio(est.ciudad) || 'tu ciudad'; }
+  function sugerido() {
+    var abog = est.genero === 'm' ? 'Abogado' : 'Abogada';
+    return {
+      etiqueta: abog + ' en ' + ciudadTxt(),
+      titulo: 'Asesoría legal clara, con precio desde el principio.',
+      texto: 'Te ayudo a resolver tus asuntos legales en ' + ciudadTxt() + '. Contratas desde tu celular, sabes cuánto pagas y qué vas a recibir.',
+      sobreTitulo: 'Hola, soy ' + primerNombre() + '.',
+      sobreTexto: 'Acompaño a personas y negocios de ' + ciudadTxt() + ' con servicios legales claros y precios publicados.\n\n' +
+        'Contratas en línea, agendas tu asesoría y recibes tus documentos por escrito, sin vueltas.\n\n' +
+        'Te explico todo en palabras claras, para que tomes decisiones con información.'
+    };
   }
 
   /* ---------- Estado → configuración ---------- */
-  function sinHonorifico(n) { return limpio(n).replace(HONORIFICOS, ''); }
   function prefijo(nombre) {
     var p = sinHonorifico(nombre).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
       .split(/[^A-Z]+/).filter(function (w) { return w && !/^(DE|DEL|LA|LOS|LAS|Y)$/.test(w); });
@@ -104,7 +257,7 @@ window.PineaConfigLista.then(function () {
     var ciudad = limpio(est.ciudad) || 'Tu ciudad';
     var w = digitos(est.whatsapp); if (w.length === 10) w = '52' + w;
     var titulo = est.genero === 'm' ? 'Abogado' : 'Abogada';
-    var primer = sinHonorifico(nombre).split(' ')[0] || nombre;
+    var sg = sugerido();
     var ids = {};
     var servicios = est.servicios.map(function (s) {
       var base = slug(s.nombre), id = base, n = 2;
@@ -122,20 +275,34 @@ window.PineaConfigLista.then(function () {
       if (s.tipoPrecio === 'cotizacion' && entero(s.precioDesde)) o.precioDesde = entero(s.precioDesde);
       return o;
     });
+    var col = est.colores, colOk = ['acento', 'oscuro', 'suave', 'fondo'].every(function (k) { return colorValido(col[k] || ''); });
+    var h = est.hero;
     return {
       despacho: { nombre: desp, abogada: nombre, firma: nombre + ' · ' + (desp !== nombre ? desp : titulo),
         cedula: limpio(est.cedula), ciudad: ciudad, zonas: ciudad, sitioWeb: location.origin,
-        logo: limpio(est.logo), logoClaro: '', isotipo: '', patron: '', foto: 'assets/img/foto-abogada.svg' },
-      contacto: { whatsapp: w, correo: limpio(est.correo), instagram: limpio(est.instagram).replace(/^@/, ''), horario: '' },
-      colores: paleta(est.color),
+        logo: est.logo || '', logoClaro: '', isotipo: '', patron: '', foto: est.foto || 'assets/img/foto-abogada.svg' },
+      contacto: { whatsapp: w, correo: limpio(est.correo), instagram: limpio(est.instagram).replace(/^@/, ''), horario: limpio(est.horario) },
+      colores: colOk ? { oscuro: col.oscuro, acento: col.acento, suave: col.suave, fondo: col.fondo } : paleta(col.acento),
       integraciones: { formspree: limpio(est.formspree) || 'PENDIENTE', agenda: limpio(est.agenda) || 'PENDIENTE', stripeModoPrueba: true },
       spei: { activo: digitos(est.clabe).length === 18, banco: limpio(est.banco), titular: limpio(est.titular),
         clabe: digitos(est.clabe), prefijoFolio: prefijo(desp) },
       secciones: { testimonios: false, franjaCrear: false },
-      sobre: { titulo: 'Hola, soy ' + primer + '.', parrafos: [
-        'Acompaño a personas y negocios de ' + ciudad + ' con servicios legales claros y precios publicados.',
-        'Contratas en línea, agendas tu asesoría y recibes tus documentos por escrito, sin vueltas.',
-        'Te explico todo en palabras claras, para que tomes decisiones con información.'] },
+      pagina: {
+        estilo: est.estilo, tipografia: est.tipografia, botones: est.botones, vistaServicios: est.vistaServicios,
+        hero: { etiqueta: limpio(h.etiqueta) || sg.etiqueta, titulo: limpio(h.titulo) || sg.titulo, texto: limpio(h.texto) || sg.texto,
+          boton: limpio(h.boton) || 'Elige tu servicio', boton2: limpio(h.boton2) || 'Agenda tu asesoría',
+          notas: h.notas.map(limpio).filter(Boolean), imagen: est.portada || '' },
+        secciones: est.secciones.map(function (s) {
+          return { id: s.id, activa: !!s.activa, menu: limpio(s.menu), etiqueta: limpio(s.etiqueta),
+            titulo: limpio(s.titulo) || (s.id === 'sobre' ? sg.sobreTitulo : NOMBRES[s.id]), intro: limpio(s.intro) };
+        }),
+        pasos: est.pasos.map(function (p) { return { titulo: limpio(p.titulo), texto: limpio(p.texto) }; }).filter(function (p) { return p.titulo; }),
+        sobreTexto: limpioLineas(est.sobreTexto) || sg.sobreTexto,
+        galeria: est.galeria.filter(function (g) { return g.src; }).map(function (g) { return { src: g.src, pie: limpio(g.pie) }; }),
+        testimonios: est.testimonios.filter(function (t) { return limpio(t.texto) && limpio(t.autor); })
+          .map(function (t) { return { texto: limpio(t.texto), autor: limpio(t.autor), negocio: limpio(t.negocio) }; }),
+        preguntas: est.preguntas.filter(function (q) { return limpio(q.p); }).map(function (q) { return { p: limpio(q.p), r: limpioLineas(q.r) }; })
+      },
       encargo: { revisado: !!est.revisado, version: '1.0', genero: est.genero,
         nombreLegal: limpio(est.nombreLegal) || sinHonorifico(nombre), domicilio: limpio(est.domicilio) || '[DOMICILIO]',
         jurisdiccion: limpio(est.jurisdiccion) || ciudad, zonaHoraria: 'America/Mexico_City',
@@ -158,12 +325,55 @@ window.PineaConfigLista.then(function () {
       if (!(w.length === 10 || (w.length === 12 && w.indexOf('52') === 0))) err('f-whatsapp', 'Escribe tu WhatsApp a 10 dígitos, sin lada internacional.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(limpio(est.correo))) err('f-correo', 'Revisa tu correo: debe verse como nombre@dominio.com.');
       if (est.instagram && !/^@?[A-Za-z0-9._]{1,30}$/.test(limpio(est.instagram))) err('f-instagram', 'Usuario de Instagram no válido: solo letras, números, punto y guion bajo.');
-      if (est.logo && !/^https:\/\/\S+\.\S+$/.test(limpio(est.logo))) err('f-logo', 'La liga del logo debe empezar con https:// (o déjala vacía para usar tus iniciales).');
-      else if (est.logo && logoFallo) err('f-logo', 'No pudimos abrir esa imagen. Revisa que la liga abra directo la imagen, o déjala vacía para usar tus iniciales.');
-      if (!colorValido(est.color)) err('f-color', 'Escribe el color como #RRGGBB, por ejemplo #6b855d.');
-      else if (contraste(est.color, '#ffffff') < 3) err('f-color', 'Este color es muy claro: el texto blanco de los botones no se leería. Elige uno más oscuro.');
+      if (limpio(est.horario).length > 80) err('f-horario', 'El horario es muy largo: déjalo en una línea (máximo 80 caracteres).');
     }
     if (n === 2) {
+      var c = est.colores, malos = COLORES.filter(function (k) { return !colorValido(c[k[0]] || ''); });
+      if (malos.length) err('c-' + malos[0][0] + '-hex', 'Escribe el color «' + malos[0][1] + '» como #RRGGBB, por ejemplo #2f6690.');
+      else {
+        if (contraste(c.acento, c.fondo) < 3) err('c-acento-hex', 'El color principal se parece mucho al fondo: el texto de los botones no se leería. Elige un principal más oscuro o un fondo más claro.');
+        if (contraste(c.oscuro, c.fondo) < 4.5) err('c-oscuro-hex', 'El color de texto se lee poco sobre el fondo. Elige un texto más oscuro.');
+        if (contraste(c.oscuro, c.suave) < 4.5) err('c-suave-hex', 'El texto se lee poco sobre el color de secciones. Elige un color de secciones más claro.');
+      }
+      Object.keys(IMGS).forEach(function (k) {
+        if (!imagenValida(est[k])) err('img-' + k, IMGS[k].label + ': la liga debe empezar con https:// y abrir directo la imagen.');
+        else if (fallos[k]) err('img-' + k, IMGS[k].label + ': no pudimos abrir esa imagen. Revisa la liga o súbela desde tu dispositivo.');
+      });
+    }
+    if (n === 3) {
+      var act = function (id) { return est.secciones.some(function (s) { return s.id === id && s.activa; }); };
+      var idx = function (id) { return est.secciones.map(function (s) { return s.id; }).indexOf(id); };
+      if (!act('servicios')) err(idDe('secciones.' + idx('servicios') + '.activa'), 'Deja visible la sección «Servicios»: ahí tus clientes eligen y contratan.');
+      est.secciones.forEach(function (s, i) {
+        if (s.activa && s.id !== 'cierre' && limpio(s.menu).length > 22) err(idDe('secciones.' + i + '.menu'), NOMBRES[s.id] + ': el nombre en el menú debe ser corto (máximo 22 caracteres).');
+        if (s.activa && s.id !== 'sobre' && !limpio(s.titulo)) err(idDe('secciones.' + i + '.titulo'), NOMBRES[s.id] + ': escribe un título.');
+      });
+      if (act('como-funciona') && !est.pasos.some(function (p) { return limpio(p.titulo); })) err(idDe('pasos.0.titulo'), 'Cómo funciona: escribe al menos un paso, o desactiva la sección.');
+      est.pasos.forEach(function (p, i) { if (act('como-funciona') && limpio(p.texto) && !limpio(p.titulo)) err(idDe('pasos.' + i + '.titulo'), 'Cómo funciona: el paso ' + (i + 1) + ' tiene texto pero no título.'); });
+      if (act('testimonios')) {
+        if (!est.testimonios.some(function (t) { return limpio(t.texto) && limpio(t.autor); }))
+          err(est.testimonios.length ? idDe('testimonios.0.texto') : 'agregar-testimonios', 'Testimonios: agrega al menos uno con texto y nombre, o desactiva la sección.');
+        est.testimonios.forEach(function (t, i) {
+          if (limpio(t.texto) && !limpio(t.autor)) err(idDe('testimonios.' + i + '.autor'), 'Testimonio ' + (i + 1) + ': escribe quién lo dice.');
+          if (!limpio(t.texto) && limpio(t.autor)) err(idDe('testimonios.' + i + '.texto'), 'Testimonio ' + (i + 1) + ': escribe lo que dijo tu cliente.');
+        });
+      }
+      if (act('preguntas')) {
+        if (!est.preguntas.some(function (q) { return limpio(q.p); }))
+          err(est.preguntas.length ? idDe('preguntas.0.p') : 'agregar-preguntas', 'Preguntas frecuentes: agrega al menos una, o desactiva la sección.');
+        est.preguntas.forEach(function (q, i) {
+          if (!limpio(q.p) && limpio(q.r)) err(idDe('preguntas.' + i + '.p'), 'Pregunta ' + (i + 1) + ': tiene respuesta pero falta la pregunta.');
+          if (limpio(q.p) && !limpio(q.r) && !/reprogram/i.test(q.p)) err(idDe('preguntas.' + i + '.r'), 'Pregunta ' + (i + 1) + ': escribe la respuesta.');
+        });
+      }
+      if (act('galeria') && !est.galeria.some(function (g) { return g.src; }))
+        err(est.galeria.length ? 'img-galeria-0' : 'agregar-galeria', 'Galería: agrega al menos una imagen, o desactiva la sección.');
+      est.galeria.forEach(function (g, i) {
+        if (!imagenValida(g.src)) err('img-galeria-' + i, 'Galería, imagen ' + (i + 1) + ': la liga debe empezar con https://');
+        else if (fallos['galeria-' + i]) err('img-galeria-' + i, 'Galería, imagen ' + (i + 1) + ': no pudimos abrir esa imagen.');
+      });
+    }
+    if (n === 4) {
       if (!est.servicios.length) err('btn-agregar', 'Agrega al menos un servicio.');
       est.servicios.forEach(function (s, i) {
         var b = 's-' + s.uid, nom = 'Servicio ' + (i + 1);
@@ -186,7 +396,7 @@ window.PineaConfigLista.then(function () {
         }
       });
     }
-    if (n === 3) {
+    if (n === 5) {
       if (est.formspree && !/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+\/?$/.test(limpio(est.formspree))) err('f-formspree', 'La liga de Formspree se ve así: https://formspree.io/f/abcd1234');
       if (est.agenda && !/^https:\/\/\S+\.\S+$/.test(limpio(est.agenda))) err('f-agenda', 'La liga de tu agenda debe empezar con https://');
       var reStripe = /^https:\/\/(buy|checkout)\.stripe\.com\/\S+$/;
@@ -202,9 +412,9 @@ window.PineaConfigLista.then(function () {
         if (limpio(est.titular).length < 3) err('f-titular', 'Escribe el nombre del titular de la cuenta.');
       }
     }
-    if (n === 4) {
-      var h = entero(est.reprogHoras);
-      if (est.reprogVeces !== '0' && (h === null || h > 168)) err('f-reprog-horas', 'Escribe las horas de anticipación: un número entre 1 y 168.');
+    if (n === 6) {
+      var hh = entero(est.reprogHoras);
+      if (est.reprogVeces !== '0' && (hh === null || hh > 168)) err('f-reprog-horas', 'Escribe las horas de anticipación: un número entre 1 y 168.');
       if (limpio(est.entregables).length < 10) err('f-entregables', 'Describe qué entregas después de la asesoría (al menos una línea).');
       if (est.nombreLegal && limpio(est.nombreLegal).length < 5) err('f-nombre-legal', 'Escribe tu nombre legal completo, o déjalo vacío para usar el del paso 1.');
       if (limpio(est.domicilio).length < 10) err('f-domicilio', 'Escribe tu domicilio completo: calle, número, colonia y ciudad. Va en tu carta y tu aviso de privacidad.');
@@ -221,7 +431,7 @@ window.PineaConfigLista.then(function () {
     limpiarErrores();
     e.forEach(function (x) {
       var el = document.getElementById(x.id), sp = document.getElementById(x.id + '-error');
-      if (el) el.setAttribute('aria-invalid', 'true');
+      if (el) { el.setAttribute('aria-invalid', 'true'); var dt = el.closest('details'); if (dt) dt.open = true; }
       if (sp) sp.textContent = x.msg;
     });
     var box = $('#errores');
@@ -236,20 +446,240 @@ window.PineaConfigLista.then(function () {
     if (!a) return;
     ev.preventDefault();
     var el = document.getElementById(a.dataset.foco);
-    if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); }
+    if (el) { var dt = el.closest('details'); if (dt) dt.open = true; el.focus(); el.scrollIntoView({ block: 'center' }); }
   });
 
-  /* ---------- Paso 2: servicios ---------- */
+  /* ---------- Piezas de formulario ---------- */
   function campo(id, etiqueta, valor, datos, extra) {
     return '<div class="campo"><label for="' + id + '">' + etiqueta + '</label>' +
       '<input id="' + id + '" type="text" value="' + P.esc(valor) + '" ' + datos + ' ' + (extra || '') + ' aria-describedby="' + id + '-error">' +
       '<span class="error" id="' + id + '-error"></span></div>';
   }
-  function area(id, etiqueta, valor, datos, ph) {
+  function area(id, etiqueta, valor, datos, ph, filas) {
     return '<div class="campo"><label for="' + id + '">' + etiqueta + '</label>' +
-      '<textarea id="' + id + '" rows="2" ' + datos + ' placeholder="' + P.esc(ph) + '" aria-describedby="' + id + '-error">' + P.esc(valor) + '</textarea>' +
+      '<textarea id="' + id + '" rows="' + (filas || 2) + '" ' + datos + ' placeholder="' + P.esc(ph || '') + '" aria-describedby="' + id + '-error">' + P.esc(valor) + '</textarea>' +
       '<span class="error" id="' + id + '-error"></span></div>';
   }
+  function txtPath(path, etiqueta, ph, max) {
+    return campo(idDe(path), etiqueta, getPath(est, path) || '', 'data-path="' + path + '"', 'maxlength="' + (max || 120) + '" placeholder="' + P.esc(ph || '') + '"');
+  }
+  function areaPath(path, etiqueta, ph, filas) {
+    return area(idDe(path), etiqueta, getPath(est, path) || '', 'data-path="' + path + '"', ph, filas);
+  }
+
+  /* ---------- Imágenes ---------- */
+  function opImagen(key) { return key.indexOf('galeria-') === 0 ? IMG_GALERIA : IMGS[key]; }
+  function leerImagen(key) { return key.indexOf('galeria-') === 0 ? (est.galeria[+key.slice(8)] || {}).src || '' : est[key] || ''; }
+  function ponerImagen(key, v) { if (key.indexOf('galeria-') === 0) est.galeria[+key.slice(8)].src = v; else est[key] = v; }
+  function campoImagen(key) {
+    var op = opImagen(key), valor = leerImagen(key), id = 'img-' + key, subida = valor.indexOf('data:') === 0;
+    return '<div class="imagen-campo" data-imagen="' + key + '">' +
+      '<span class="etiqueta">' + P.esc(op.label) + '</span>' +
+      '<div class="imagen-fila"><div class="imagen-vista' + (op.contener ? ' contener' : '') + '"' +
+        (valor ? ' style="background-image:url(&quot;' + P.esc(valor) + '&quot;)"' : '') + '>' + (valor ? '' : 'Sin imagen') + '</div>' +
+        '<div style="display:grid;gap:4px;flex:1 1 180px">' +
+          '<label class="btn btn-borde btn-chico btn-subir" for="' + id + '-archivo">' + (valor ? 'Cambiar imagen' : 'Subir imagen') + '</label>' +
+          '<input type="file" id="' + id + '-archivo" accept="image/*" data-subir="' + key + '">' +
+          (valor ? '<button type="button" class="btn-texto" data-quitar-img="' + key + '" style="justify-self:start">Quitar imagen</button>' : '') +
+        '</div></div>' +
+      '<label class="ayuda" for="' + id + '" style="margin:0">O pega la liga de una imagen que ya esté en internet:</label>' +
+      '<input id="' + id + '" type="url" inputmode="url" data-img-url="' + key + '" value="' + (subida ? '' : P.esc(valor)) + '" placeholder="https://…" aria-describedby="' + id + '-ayuda ' + id + '-error">' +
+      '<span class="ayuda" id="' + id + '-ayuda">' + P.esc(op.ayuda) + (subida ? ' Imagen subida: ' + kb(valor) + ' KB.' : '') + '</span>' +
+      '<span class="error" id="' + id + '-error"></span></div>';
+  }
+  function renderImagen(key) {
+    if (key.indexOf('galeria-') === 0) { renderSecciones(); return; }
+    var el = $('[data-imagen="' + key + '"]');
+    if (el) el.outerHTML = campoImagen(key);
+  }
+  var tImg = {};
+  function revisarUrl(key) {
+    fallos[key] = false;
+    clearTimeout(tImg[key]);
+    var url = leerImagen(key);
+    if (!/^https:\/\/\S+\.\S+$/.test(url)) return;
+    tImg[key] = setTimeout(function () {
+      var img = new Image(), sp = document.getElementById('img-' + key + '-error'), vista = $('[data-imagen="' + key + '"] .imagen-vista');
+      img.onload = function () {
+        fallos[key] = false; if (sp) sp.textContent = '';
+        if (vista) { vista.style.backgroundImage = 'url("' + url + '")'; vista.textContent = ''; }
+      };
+      img.onerror = function () { fallos[key] = true; if (sp) sp.textContent = 'No pudimos abrir esa imagen. Revisa que la liga abra directo la imagen.'; };
+      img.src = url;
+    }, 500);
+  }
+  var form = $('#form-crear');
+  form.addEventListener('change', function (ev) {
+    var el = ev.target;
+    if (!el.dataset.subir) return;
+    var key = el.dataset.subir, f = el.files && el.files[0];
+    if (!f) return;
+    var sp = document.getElementById('img-' + key + '-error');
+    if (sp) sp.textContent = 'Preparando imagen…';
+    comprimir(f, opImagen(key)).then(function (d) {
+      ponerImagen(key, d); fallos[key] = false; renderImagen(key); cambio();
+      var b = $('[data-imagen="' + key + '"] .btn-subir'); if (b) b.focus();
+    }).catch(function (e) { if (sp) sp.textContent = e.message; });
+  });
+  form.addEventListener('click', function (ev) {
+    var q = ev.target.closest('[data-quitar-img]');
+    if (!q) return;
+    ponerImagen(q.dataset.quitarImg, ''); fallos[q.dataset.quitarImg] = false; renderImagen(q.dataset.quitarImg); cambio();
+  });
+
+  /* ---------- Paso 2: marca ---------- */
+  function renderMarca() {
+    $('#op-estilo').innerHTML = ESTILOS.map(function (s) {
+      return '<label class="opcion-visual"><input type="radio" name="estilo" value="' + s[0] + '"' + (est.estilo === s[0] ? ' checked' : '') + '>' +
+        '<span class="mini mini-' + s[0] + '" aria-hidden="true"><i></i><b></b><em></em></span><strong>' + s[1] + '</strong><small>' + s[2] + '</small></label>';
+    }).join('');
+    $('#op-tipografia').innerHTML = TIPOS.map(function (t) {
+      var fam = (P.TIPOS[t[0]] || [])[0] || 'serif';
+      return '<label class="opcion-visual"><input type="radio" name="tipografia" value="' + t[0] + '"' + (est.tipografia === t[0] ? ' checked' : '') + '>' +
+        '<span class="muestra-fuente" style="font-family:' + P.esc(fam) + '" aria-hidden="true">Aa Asesoría</span><strong>' + t[1] + '</strong><small>' + t[2] + '</small></label>';
+    }).join('');
+    $('#paletas').innerHTML = PALETAS.map(function (p, i) {
+      return '<button type="button" class="paleta" data-paleta="' + i + '"><span aria-hidden="true">' +
+        ['oscuro', 'acento', 'suave', 'fondo'].map(function (k) { return '<i style="background:' + p[1][k] + '"></i>'; }).join('') +
+        '</span>' + p[0] + '</button>';
+    }).join('');
+    $('#colores').innerHTML = COLORES.map(function (c) {
+      var v = est.colores[c[0]] || '#000000';
+      return '<div class="color-campo"><label for="c-' + c[0] + '-hex">' + c[1] + ' <span class="ayuda">' + c[2] + '</span></label>' +
+        '<div class="color-fila"><input type="color" id="c-' + c[0] + '" data-color="' + c[0] + '" value="' + (colorValido(v) ? v : '#000000') + '" aria-label="Elegir color ' + c[1] + '">' +
+        '<input type="text" id="c-' + c[0] + '-hex" data-color-hex="' + c[0] + '" value="' + P.esc(v) + '" maxlength="7" aria-describedby="c-' + c[0] + '-hex-error"></div>' +
+        '<span class="error" id="c-' + c[0] + '-hex-error"></span></div>';
+    }).join('');
+    $('#imagenes-marca').innerHTML = Object.keys(IMGS).map(campoImagen).join('');
+    pintarMinis();
+  }
+  function pintarMinis() {
+    var cont = $('#op-estilo');
+    COLORES.forEach(function (c) { if (colorValido(est.colores[c[0]] || '')) cont.style.setProperty('--m-' + c[0], est.colores[c[0]]); });
+  }
+  function ponerColores() {
+    COLORES.forEach(function (c) {
+      var v = est.colores[c[0]];
+      $('#c-' + c[0]).value = colorValido(v) ? v : '#000000';
+      $('#c-' + c[0] + '-hex').value = v;
+    });
+    pintarMinis();
+  }
+  $('#paletas').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-paleta]');
+    if (!b) return;
+    est.colores = copia(PALETAS[+b.dataset.paleta][1]); ponerColores(); cambio();
+  });
+  $('#btn-derivar').addEventListener('click', function () {
+    if (!colorValido(est.colores.acento)) return;
+    est.colores = paleta(est.colores.acento); ponerColores(); cambio();
+  });
+  $('#colores').addEventListener('input', function (ev) {
+    var el = ev.target, k = el.dataset.color || el.dataset.colorHex;
+    if (!k) return;
+    var v = el.value.trim(); if (v && v.charAt(0) !== '#') v = '#' + v;
+    est.colores[k] = v.toLowerCase();
+    if (el.dataset.color) $('#c-' + k + '-hex').value = est.colores[k];
+    else if (colorValido(v)) $('#c-' + k).value = v;
+    pintarMinis(); cambio();
+  });
+
+  /* ---------- Paso 3: tu página ---------- */
+  function extraSeccion(id) {
+    if (id === 'como-funciona') {
+      return est.pasos.map(function (p, i) {
+        return '<div class="sub-item">' + txtPath('pasos.' + i + '.titulo', 'Paso ' + (i + 1) + ': título', '', 60) +
+          areaPath('pasos.' + i + '.texto', 'Paso ' + (i + 1) + ': texto', '', 2) + '</div>';
+      }).join('');
+    }
+    if (id === 'sobre') {
+      return areaPath('sobreTexto', 'Tu presentación <span class="ayuda">(separa los párrafos con un renglón vacío)</span>', sugerido().sobreTexto, 7) +
+        '<p class="ayuda" style="margin:0">Tu foto la subes en el paso 2 · Marca.</p>';
+    }
+    if (id === 'servicios') return '<p class="ayuda" style="margin:0">Tus servicios y precios los agregas en el paso 4.</p>';
+    if (id === 'contacto') return '<p class="ayuda" style="margin:0">Muestra tu WhatsApp, correo, Instagram, ciudad y horario del paso 1.</p>';
+    if (id === 'galeria') {
+      return est.galeria.map(function (g, i) {
+        return '<div class="sub-item">' + campoImagen('galeria-' + i) + txtPath('galeria.' + i + '.pie', 'Pie de foto <span class="ayuda">(opcional)</span>', '', 80) +
+          '<button type="button" class="btn-texto" data-quitar-item="galeria" data-i="' + i + '" style="justify-self:start">Quitar imagen ' + (i + 1) + '</button></div>';
+      }).join('') + (est.galeria.length < 6 ? '<button type="button" class="btn btn-borde btn-chico" id="agregar-galeria" data-agregar="galeria" style="justify-self:start">+ Agregar imagen</button>' : '') +
+        '<span class="error" id="agregar-galeria-error"></span>';
+    }
+    if (id === 'testimonios') {
+      return '<p class="ayuda" style="margin:0">Usa solo testimonios reales y con permiso de tu cliente.</p>' + est.testimonios.map(function (t, i) {
+        return '<div class="sub-item">' + areaPath('testimonios.' + i + '.texto', 'Testimonio ' + (i + 1), '', 3) +
+          '<div class="dos-col">' + txtPath('testimonios.' + i + '.autor', 'Nombre', '', 60) + txtPath('testimonios.' + i + '.negocio', 'Negocio o ciudad <span class="ayuda">(opcional)</span>', '', 60) + '</div>' +
+          '<button type="button" class="btn-texto" data-quitar-item="testimonios" data-i="' + i + '" style="justify-self:start">Quitar testimonio ' + (i + 1) + '</button></div>';
+      }).join('') + (est.testimonios.length < 6 ? '<button type="button" class="btn btn-borde btn-chico" id="agregar-testimonios" data-agregar="testimonios" style="justify-self:start">+ Agregar testimonio</button>' : '') +
+        '<span class="error" id="agregar-testimonios-error"></span>';
+    }
+    if (id === 'preguntas') {
+      return est.preguntas.map(function (q, i) {
+        var rep = /reprogram/i.test(q.p);
+        return '<div class="sub-item">' + txtPath('preguntas.' + i + '.p', 'Pregunta ' + (i + 1), '', 120) +
+          areaPath('preguntas.' + i + '.r', 'Respuesta' + (rep ? ' <span class="ayuda">(si la dejas vacía, se llena con tus reglas del paso 6)</span>' : ''), '', 3) +
+          '<button type="button" class="btn-texto" data-quitar-item="preguntas" data-i="' + i + '" style="justify-self:start">Quitar pregunta ' + (i + 1) + '</button></div>';
+      }).join('') + (est.preguntas.length < 12 ? '<button type="button" class="btn btn-borde btn-chico" id="agregar-preguntas" data-agregar="preguntas" style="justify-self:start">+ Agregar pregunta</button>' : '') +
+        '<span class="error" id="agregar-preguntas-error"></span>';
+    }
+    return '';
+  }
+  function renderSecciones(enfocar) {
+    var abiertos = $$('#lista-secciones details[open]').map(function (d) { return d.dataset.sec; });
+    var total = est.secciones.length;
+    $('#lista-secciones').innerHTML = est.secciones.map(function (s, i) {
+      var b = 'secciones.' + i, nom = NOMBRES[s.id];
+      var campos = (s.id !== 'cierre' ? txtPath(b + '.menu', 'Nombre en el menú <span class="ayuda">(vacío = no sale en el menú)</span>', '', 22) : '') +
+        txtPath(b + '.etiqueta', 'Frase pequeña de arriba', '', 40) +
+        txtPath(b + '.titulo', 'Título', s.id === 'sobre' ? sugerido().sobreTitulo : '', 120) +
+        areaPath(b + '.intro', 'Texto de introducción <span class="ayuda">(opcional)</span>', '', 2) + extraSeccion(s.id);
+      return '<article class="seccion-editor' + (s.activa ? '' : ' apagada') + '" data-sec="' + s.id + '">' +
+        '<div class="sec-cabeza"><label class="check"><input type="checkbox" id="' + idDe(b + '.activa') + '" data-path="' + b + '.activa"' + (s.activa ? ' checked' : '') + '>' +
+          ' <span class="sec-nombre"><strong>' + nom + '</strong></span></label>' +
+          '<div class="orden"><button type="button" data-mover="' + i + '" data-dir="-1" aria-label="Subir ' + nom + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" data-mover="' + i + '" data-dir="1" aria-label="Bajar ' + nom + '"' + (i === total - 1 ? ' disabled' : '') + '>↓</button></div></div>' +
+        '<span class="error" id="' + idDe(b + '.activa') + '-error"></span>' +
+        '<details data-sec="' + s.id + '"' + (abiertos.indexOf(s.id) > -1 ? ' open' : '') + '><summary>Editar textos de «' + nom + '»</summary>' +
+          '<div class="form">' + campos + '</div></details></article>';
+    }).join('');
+    if (enfocar) { var el = document.getElementById(enfocar); if (el) el.focus(); }
+  }
+  $('#lista-secciones').addEventListener('click', function (ev) {
+    var m = ev.target.closest('[data-mover]'), ag = ev.target.closest('[data-agregar]'), qi = ev.target.closest('[data-quitar-item]');
+    if (m) {
+      var i = +m.dataset.mover, dir = +m.dataset.dir, j = i + dir;
+      if (j < 0 || j >= est.secciones.length) return;
+      var x = est.secciones.splice(i, 1)[0];
+      est.secciones.splice(j, 0, x);
+      renderSecciones();
+      var btn = $('[data-mover="' + j + '"][data-dir="' + dir + '"]');
+      if (!btn || btn.disabled) btn = $('[data-mover="' + j + '"][data-dir="' + (-dir) + '"]');
+      if (btn) btn.focus();
+      cambio();
+    }
+    if (ag) {
+      var lista = ag.dataset.agregar;
+      if (lista === 'galeria') est.galeria.push({ src: '', pie: '' });
+      if (lista === 'testimonios') est.testimonios.push({ texto: '', autor: '', negocio: '' });
+      if (lista === 'preguntas') est.preguntas.push({ p: '', r: '' });
+      var n = est[lista].length - 1;
+      renderSecciones(lista === 'galeria' ? 'img-galeria-' + n : idDe(lista + '.' + n + (lista === 'preguntas' ? '.p' : '.texto')));
+      cambio();
+    }
+    if (qi) {
+      est[qi.dataset.quitarItem].splice(+qi.dataset.i, 1);
+      renderSecciones(); cambio();
+      var a = $('[data-agregar="' + qi.dataset.quitarItem + '"]'); if (a) a.focus();
+    }
+  });
+  function ponerPlaceholders() {
+    var sg = sugerido();
+    $('#p-hero-etiqueta').placeholder = sg.etiqueta;
+    $('#p-hero-titulo').placeholder = sg.titulo;
+    $('#p-hero-texto').placeholder = sg.texto;
+  }
+
+  /* ---------- Paso 4: servicios ---------- */
   function htmlServicio(s, i) {
     var b = 's-' + s.uid, d = 'data-s="' + s.uid + '"';
     var tipos = [['fijo', 'Precio fijo'], ['rangos', 'Por rangos de trabajadores'], ['cotizacion', 'Por cotización']];
@@ -329,7 +759,7 @@ window.PineaConfigLista.then(function () {
     cambio();
   });
 
-  /* ---------- Paso 3: ligas de Stripe por servicio ---------- */
+  /* ---------- Paso 5: ligas de Stripe por servicio ---------- */
   function renderLigas() {
     var cont = $('#ligas-stripe');
     var conPago = est.servicios.filter(function (s) { return s.tipoPrecio !== 'cotizacion'; });
@@ -357,55 +787,37 @@ window.PineaConfigLista.then(function () {
     cambio();
   });
 
-  /* ---------- Campos fijos (pasos 1, 3 y 4) ---------- */
-  var form = $('#form-crear');
+  /* ---------- Campos con nombre (pasos 1, 2, 4, 5, 6) y con data-path (paso 3) ---------- */
   function campoFijo(el) { return el.name && !el.closest('#lista-servicios, #ligas-stripe') && el.name in est; }
   form.addEventListener('input', function (ev) {
     var el = ev.target;
-    if (el.id === 'f-color-hex') {
-      var v = el.value.trim(); if (v && v.charAt(0) !== '#') v = '#' + v;
-      if (colorValido(v)) { est.color = v.toLowerCase(); $('#f-color').value = est.color; muestras(); cambio(); }
-      return;
-    }
-    if (!campoFijo(el)) return;
-    est[el.name] = el.type === 'checkbox' ? el.checked : el.value;
-    if (el.name === 'color') { $('#f-color-hex').value = el.value; muestras(); }
-    if (el.name === 'logo') revisarLogo();
+    if (el.dataset.imgUrl) { ponerImagen(el.dataset.imgUrl, el.value.trim()); revisarUrl(el.dataset.imgUrl); cambio(); return; }
+    if (el.dataset.path && el.type !== 'checkbox') { setPath(est, el.dataset.path, el.value); cambio(); return; }
+    if (!campoFijo(el) || el.type === 'radio' || el.type === 'checkbox') return;
+    est[el.name] = el.value;
     cambio();
   });
   form.addEventListener('change', function (ev) {
     var el = ev.target;
+    if (el.dataset.path && el.type === 'checkbox') {
+      setPath(est, el.dataset.path, el.checked);
+      el.closest('.seccion-editor').classList.toggle('apagada', !el.checked);
+      cambio(); return;
+    }
     if (campoFijo(el) && (el.type === 'radio' || el.type === 'checkbox' || el.tagName === 'SELECT')) {
       est[el.name] = el.type === 'checkbox' ? el.checked : el.value;
       cambio();
     }
   });
   function llenar() {
+    renderMarca();
     $$('input[name], select[name], textarea[name]', form).forEach(function (el) {
       if (!campoFijo(el)) return;
       if (el.type === 'radio') el.checked = String(est[el.name]) === el.value;
       else if (el.type === 'checkbox') el.checked = !!est[el.name];
       else el.value = est[el.name] == null ? '' : est[el.name];
     });
-    $('#f-color-hex').value = est.color;
-    muestras();
-  }
-  function muestras() {
-    var p = paleta(est.color);
-    $$('#muestras span').forEach(function (s, i) { s.style.background = [p.oscuro, p.acento, p.suave, p.fondo][i]; });
-  }
-  var tLogo;
-  function revisarLogo() {
-    logoFallo = false;
-    clearTimeout(tLogo);
-    var url = limpio(est.logo);
-    if (!/^https:\/\/\S+\.\S+$/.test(url)) return;
-    tLogo = setTimeout(function () {
-      var img = new Image();
-      img.onload = function () { logoFallo = false; $('#f-logo-error').textContent = ''; };
-      img.onerror = function () { logoFallo = true; $('#f-logo-error').textContent = 'No pudimos abrir esa imagen. Revisa que la liga abra directo la imagen.'; };
-      img.src = url;
-    }, 500);
+    $$('[data-paso="3"] > .seccion-editor [data-path]', form).forEach(function (el) { el.value = getPath(est, el.dataset.path) || ''; });
   }
 
   /* ---------- Navegación entre pasos ---------- */
@@ -418,15 +830,16 @@ window.PineaConfigLista.then(function () {
       if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       b.classList.toggle('hecho', k < n);
     });
-    if (n === 2) renderServicios();
-    if (n === 3) renderLigas();
-    $('#navegacion').classList.toggle('oculto', n === 5);
+    if (n === 3) { ponerPlaceholders(); renderSecciones(); }
+    if (n === 4) renderServicios();
+    if (n === 5) renderLigas();
+    $('#navegacion').classList.toggle('oculto', n === ULTIMO + 1);
     $('#btn-atras').style.visibility = n === 1 ? 'hidden' : 'visible';
-    $('#btn-siguiente').textContent = n === 4 ? 'Generar mi página' : 'Siguiente';
+    $('#btn-siguiente').textContent = n === ULTIMO ? 'Generar mi página' : 'Siguiente';
     if (!sinScroll) $('#pasos-crear').scrollIntoView({ block: 'start' });
   }
   function avanzarHasta(meta) {
-    for (var k = paso; k < meta && k <= 4; k++) {
+    for (var k = paso; k < meta && k <= ULTIMO; k++) {
       var e = validar(k);
       if (e.length) { if (k !== paso) irA(k, true); mostrarErrores(e); return false; }
     }
@@ -436,22 +849,21 @@ window.PineaConfigLista.then(function () {
     ev.preventDefault();
     var e = validar(paso);
     if (e.length) { mostrarErrores(e); return; }
-    if (paso < 4) { irA(paso + 1); return; }
-    // Paso 4 válido: revisa también los anteriores antes de generar
-    for (var k = 1; k <= 4; k++) { var ek = validar(k); if (ek.length) { irA(k, true); mostrarErrores(ek); return; } }
-    generar().then(function () { irA(5); $('[data-paso="5"]').focus(); });
+    if (paso < ULTIMO) { irA(paso + 1); return; }
+    for (var k = 1; k <= ULTIMO; k++) { var ek = validar(k); if (ek.length) { irA(k, true); mostrarErrores(ek); return; } }
+    generar().then(function () { irA(ULTIMO + 1); $('[data-paso="7"]').focus(); });
   });
   $('#btn-atras').addEventListener('click', function () { if (paso > 1) irA(paso - 1); });
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-ir]');
     if (!b) return;
     var meta = +b.dataset.ir;
-    if (meta <= paso || paso === 5 || avanzarHasta(meta)) irA(meta);
+    if (meta <= paso || paso === ULTIMO + 1 || avanzarHasta(meta)) irA(meta);
   });
   $('#btn-reiniciar').addEventListener('click', function () {
     if (!window.confirm('¿Borrar todo lo que llenaste y empezar de cero?')) return;
     try { localStorage.removeItem(CLAVE); } catch (e) {}
-    est = inicial(); llenar(); irA(1); cambio();
+    est = migrar(inicial()); fallos = {}; llenar(); irA(1); cambio();
   });
 
   /* ---------- Vista previa en vivo ---------- */
@@ -466,11 +878,14 @@ window.PineaConfigLista.then(function () {
     if (v === 'carta') return 'carta.html?ejemplo=1#' + hash;
     return v + '#' + hash;
   }
+  function largoTxt(n) { return n.toLocaleString('es-MX'); }
   function actualizarVista() {
     var cfg = construir();
     return CFG.codificar(cfg).then(function (h) {
       $('#vista-iframe').src = rutaVista(cfg, h);
-      $('#vista-estado').textContent = 'Vista previa actualizada.';
+      var largo = location.origin.length + 2 + h.length;
+      $('#vista-estado').textContent = 'Vista previa actualizada. Tu liga mide ' + largoTxt(largo) + ' caracteres' +
+        (largo > 8000 ? ' (larga por las imágenes subidas).' : '.');
     });
   }
   $('#vista-pagina').addEventListener('change', actualizarVista);
@@ -484,8 +899,11 @@ window.PineaConfigLista.then(function () {
       var liga = dir + '#' + h;
       $('#liga-final').value = liga;
       $('#btn-abrir-liga').href = liga;
-      $('#liga-largo').textContent = 'Tu liga mide ' + liga.length + ' caracteres; contiene toda tu configuración.' +
-        (liga.length > 1800 ? ' Si te parece larga para compartir, acórtala con un acortador de ligas o descarga tu config.js y publica tu propio sitio.' : '');
+      $('#liga-largo').textContent = 'Tu liga mide ' + largoTxt(liga.length) + ' caracteres; contiene toda tu configuración.';
+      var aviso = $('#aviso-largo');
+      aviso.classList.toggle('oculto', liga.length <= 8000);
+      aviso.textContent = 'Tu liga es larga porque lleva dentro las imágenes que subiste. Se abre bien desde el navegador, pero algunas apps de mensajes pueden cortarla. ' +
+        'Para compartirla, prueba con un acortador de ligas; si no la acepta, cambia las imágenes subidas por ligas de imágenes que ya estén en internet.';
       $('#doc-carta').href = dir + 'carta.html?ejemplo=1#' + h;
       $('#doc-terminos').href = dir + 'terminos.html#' + h;
       $('#doc-privacidad').href = dir + 'privacidad.html#' + h;
@@ -510,6 +928,7 @@ window.PineaConfigLista.then(function () {
       '   - Cambia despacho.sitioWeb por tu dominio.\n' +
       '   - Donde diga "PENDIENTE", pega tus ligas (Stripe, Formspree, agenda).\n' +
       '   - Revisa la carta de encargo y pon encargo.revisado en true.\n' +
+      '   - El diseño de tu inicio está en «pagina» (estilo, textos, secciones).\n' +
       '   ===================================================================== */\n\n' +
       'window.PINEA_CONFIG = ' + JSON.stringify(cfg, null, 2) + ';\n';
     var a = document.createElement('a');
@@ -534,7 +953,7 @@ window.PineaConfigLista.then(function () {
   ).then(function (e) {
     est = e;
     llenar();
-    revisarLogo();
+    Object.keys(IMGS).forEach(revisarUrl);
     irA(1, true);
     actualizarVista();
   });

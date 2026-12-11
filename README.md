@@ -123,12 +123,19 @@ Si cambia el precio (por ejemplo, el número de trabajadores), la carta se vuelv
 
 ## Crea tu despacho en línea (`crear.html`)
 
-Para abogados que no programan. Abre `tu-sitio.vercel.app/crear.html` (en la página de inicio está la franja **«¿Eres abogado? Crea tu propia página de contratación →»**).
+Para abogados que no programan: cada despacho arma una página con su propio estilo, colores, tipografía, imágenes, textos y secciones. Abre `tu-sitio.vercel.app/crear.html` (en la página de inicio está la franja **«¿Eres abogado? Crea tu propia página de contratación →»**).
 
-1. **Tus datos:** nombre, cédula profesional, ciudad, WhatsApp, correo, logo (una liga `https://` a la imagen; si no hay, se usan tus iniciales) y color principal. Con ese color se calcula el resto de la paleta; si es muy claro, te pide uno más oscuro para que se lea el texto de los botones.
-2. **Tus servicios:** agrega o quita servicios con nombre, descripción, qué recibe el cliente y precio: **fijo**, **por rangos** de trabajadores (los rangos deben ir seguidos, p. ej. 1–5, 6–10) o **por cotización** (con un «desde» opcional).
-3. **Tus ligas:** una Stripe Payment Link por servicio de precio fijo y una por cada rango, tu formulario de Formspree y la liga de tu agenda. Todas son opcionales: lo que falte funciona en modo demostración. También puedes activar SPEI con tu CLABE.
-4. **Tus reglas:** cuántas veces se puede reprogramar y con cuántas horas de aviso, qué entregas después de la asesoría, tu nombre legal, domicilio y jurisdicción. Con esto se llenan la carta de encargo, los términos y el aviso de privacidad.
+1. **Datos:** nombre, cédula profesional, ciudad, WhatsApp, correo, Instagram y horario.
+2. **Marca:**
+   - **Forma de presentación:** *Clásico* (imagen en arco), *Portada* (tu imagen a todo lo ancho con el texto encima), *Dividido* (mitad texto, mitad foto grande) o *Minimal* (solo texto, sin fondos de color).
+   - **Colores:** 4 colores de marca (principal, texto, secciones y fondo). Puedes empezar con una paleta sugerida, escribir los de tu logo o calcularlos a partir del principal. Revisa que el texto se lea bien en cada combinación.
+   - **Tipografía:** 6 combinaciones (Clásica, Elegante, Moderna, Sobria, Contemporánea, Cercana).
+   - **Forma de botones:** redondos, suaves o rectos.
+   - **Imágenes:** logo, imagen de portada y tu foto. Se suben desde el celular o la computadora (el navegador las achica) o se pega la liga de una imagen que ya esté en internet.
+3. **Tu página:** escribes tu presentación (frase de arriba, título, texto, botones y frases cortas) y eliges las **secciones**: Cómo funciona, Servicios, Sobre ti, Galería de imágenes, Testimonios, Preguntas frecuentes, Contacto y Cierre. Cada una se puede mostrar u ocultar, subir o bajar, y tiene sus propios textos. El «nombre en el menú» es la pestaña que aparece arriba.
+4. **Servicios:** agrega o quita servicios con nombre, descripción, qué recibe el cliente y precio **fijo**, **por rangos** de trabajadores (seguidos, p. ej. 1–5, 6–10) o **por cotización**. Se muestran en tarjetas o en lista.
+5. **Ligas:** una Stripe Payment Link por servicio de precio fijo y una por cada rango, Formspree, agenda y, si quieres, SPEI. Todas son opcionales: lo que falte funciona en modo demostración.
+6. **Reglas:** reprogramación, entregables, nombre legal, domicilio y jurisdicción para la carta de encargo, los términos y el aviso de privacidad.
 
 Cada paso revisa los datos y, si algo falta, muestra la lista de errores con una liga a cada campo. La **vista previa** se actualiza mientras escribes (al lado en computadora, debajo en celular) y puedes ver el inicio, la página de contratar, la carta de ejemplo, los términos y el aviso de privacidad.
 
@@ -144,7 +151,7 @@ Al terminar obtienes:
 
 - **Pagos en modo prueba.** Mientras uses Payment Links de prueba no se cobra nada. Cámbialas por las de modo real solo cuando hayas probado todo el flujo.
 - **La liga de agenda es pública.** Cualquiera que la tenga puede reservar, aunque no haya pagado. Revisa en tu calendario que cada cita tenga su folio o pago.
-- **La liga es larga** (1,500–3,000 caracteres) porque lleva toda tu configuración. Puedes acortarla con un acortador de ligas. Quien la tenga puede leer lo que pusiste en ella (es información que de todos modos es pública en tu página).
+- **La liga es larga** porque lleva toda tu configuración: unos 2,000–4,000 caracteres sin imágenes subidas, y mucho más con ellas (cada foto subida suma entre 10,000 y 60,000). Para compartirla por mensaje, usa un acortador o pega ligas de imágenes en lugar de subirlas. Puedes acortarla con un acortador de ligas. Quien la tenga puede leer lo que pusiste en ella (es información que de todos modos es pública en tu página).
 - **Cambiar algo = nueva liga.** Si editas tu página, comparte la liga nueva; la anterior sigue mostrando los datos viejos.
 - **El regreso de Stripe** a `gracias.html` recupera tu configuración de la misma pestaña del navegador. Si el cliente paga en otro navegador o dispositivo, verá la página sin tus datos; tu cliente siempre puede escribirte por WhatsApp con su folio.
 - **No es asesoría legal sobre tus documentos.** La carta, los términos y el aviso son borradores: revísalos antes de usarlos con clientes y marca la casilla «Ya revisé» para quitar el letrero BORRADOR.
@@ -209,7 +216,7 @@ y abre `http://localhost:8000`.
 
 ### Si los cambios no se ven en un celular
 
-Las páginas cargan sus archivos con un número de versión (`styles.css?v=20261211`). Si cambias algo en `assets/`, `config.js` o `encargo.js` y alguien sigue viendo la versión vieja, cambia ese número en todos los `.html` (por ejemplo, a la fecha del día) para obligar a los navegadores a descargar lo nuevo.
+Las páginas cargan sus archivos con un número de versión (`styles.css?v=20261211b`). Si cambias algo en `assets/`, `config.js` o `encargo.js` y alguien sigue viendo la versión vieja, cambia ese número en todos los `.html` (por ejemplo, a la fecha del día) para obligar a los navegadores a descargar lo nuevo.
 
 ---
 
