@@ -1,5 +1,5 @@
 /* Confirmación de pago y liga para agendar. */
-(function () {
+window.PineaConfigLista.then(function () {
   'use strict';
   var P = window.Pinea, C = P.config, $ = P.$;
 
@@ -23,4 +23,4 @@
   } else {
     btn.href = liga;
   }
-})();
+});

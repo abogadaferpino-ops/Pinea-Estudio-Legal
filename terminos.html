@@ -10,7 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
   <script src="config.js" defer></script>
+  <script src="assets/js/configuracion.js" defer></script>
   <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/legal.js" defer></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -23,7 +25,7 @@
       <h1>Términos de contratación</h1>
       <p class="actualizado">Última actualización: [FECHA – PENDIENTE]</p>
 
-      <p>Estos términos regulan la contratación de servicios legales a través del sitio de <strong data-cfg="despacho.nombre">Pinea Estudio Legal</strong> (en adelante, «Pinea» o «nosotros»), a cargo de la <span data-cfg="despacho.abogada">Abogada Fernanda Pino</span>, con cédula profesional <span data-cfg="despacho.cedula">13052819</span>, con domicilio en <span data-cfg="despacho.ciudad">Zacatecas, Zac.</span> Al contratar, aceptas estos términos.</p>
+      <p>Estos términos regulan la contratación de servicios legales a través del sitio de <strong data-cfg="despacho.nombre">Pinea Estudio Legal</strong> <span id="t-paren">(en adelante, «<span id="t-alias">Pinea</span>» o «nosotros»)</span>, a cargo <span id="t-articulo">de la</span> <span data-cfg="despacho.abogada">Abogada Fernanda Pino</span>, con cédula profesional <span data-cfg="despacho.cedula">13052819</span>, con domicilio en <span data-cfg="despacho.ciudad">Zacatecas, Zac.</span> Al contratar, aceptas estos términos.</p>
 
       <h2>1. Servicios</h2>
       <p>Los servicios disponibles, su alcance y lo que recibes se describen en la página de cada servicio. Algunos servicios se contratan y pagan en línea; otros requieren una cotización previa, que te enviamos por escrito antes de comenzar.</p>
@@ -39,12 +41,12 @@
 
       <h2>3. Formas de pago</h2>
       <ul>
-        <li><strong>Tarjeta de crédito o débito</strong>, procesada por Stripe. Pinea no recibe ni almacena los datos de tu tarjeta.</li>
-        <li><strong>Transferencia SPEI</strong> a la cuenta indicada en el sitio, usando como concepto el folio asignado. El servicio inicia cuando confirmamos el pago.</li>
+        <li><strong>Tarjeta de crédito o débito</strong>, procesada por Stripe. <span class="t-alias-mayus">Pinea</span> no recibe ni almacena los datos de tu tarjeta.</li>
+        <li id="t-spei"><strong>Transferencia SPEI</strong> a la cuenta indicada en el sitio, usando como concepto el folio asignado. El servicio inicia cuando confirmamos el pago.</li>
       </ul>
 
       <h2>4. Entregables y plazos</h2>
-      <ul>
+      <ul id="lista-entregables">
         <li><strong>Asesoría legal de 30 minutos:</strong> videollamada por Google Meet y un resumen de lectura rápida enviado a tu correo después de la sesión.</li>
         <li><strong>Auditoría laboral:</strong> dictamen por escrito en un plazo de 5 días hábiles contados a partir de que recibimos la documentación completa.</li>
         <li><strong>Contratos laborales:</strong> contratos individuales de trabajo y acompañamiento el día de la firma, en la fecha que acordemos en la asesoría.</li>
@@ -55,12 +57,12 @@
       <h2>5. Agenda y reprogramación</h2>
       <ul>
         <li>Tras confirmar tu pago recibes una liga para agendar tu asesoría en los horarios disponibles.</li>
-        <li>Puedes <strong>reprogramar una sola vez</strong>, avisando con al menos <strong>24 horas de anticipación</strong> por WhatsApp o correo.</li>
+        <li id="t-reprogramacion">Puedes <strong>reprogramar una sola vez</strong>, avisando con al menos <strong>24 horas de anticipación</strong> por WhatsApp o correo.</li>
         <li>Si no te conectas a la sesión dentro de los primeros 10 minutos sin aviso previo, la asesoría se considera prestada.</li>
       </ul>
 
       <h2>6. Pagos no reembolsables</h2>
-      <p>Los pagos realizados no son reembolsables, ya que desde la contratación reservamos tiempo y comenzamos a preparar tu caso. Si por causa atribuible a Pinea no pudiéramos prestar el servicio, te ofreceremos una nueva fecha o la devolución de lo pagado.</p>
+      <p>Los pagos realizados no son reembolsables, ya que desde la contratación reservamos tiempo y comenzamos a preparar tu caso. Si por causa atribuible a <span class="t-alias-mayus">Pinea</span> no pudiéramos prestar el servicio, te ofreceremos una nueva fecha o la devolución de lo pagado.</p>
 
       <h2>7. Sin promesa de resultados</h2>
       <p>La asesoría y los servicios legales son obligaciones de medios, no de resultados. Te daremos la mejor orientación profesional con base en la información que compartas, pero <strong>no prometemos ni garantizamos un resultado</strong> determinado ante autoridades, tribunales, trabajadores o terceros.</p>
@@ -79,7 +81,7 @@
       <p>Para cualquier duda sobre estos términos escríbenos a <a href="mailto:abogadaferpino@gmail.com" data-cfg="contacto.correo">abogadaferpino@gmail.com</a> o por <a data-wa="Hola, tengo una duda sobre los términos de contratación." href="#">WhatsApp</a>.</p>
 
       <h2>11. Legislación aplicable</h2>
-      <p>Estos términos se rigen por las leyes de los Estados Unidos Mexicanos y, en lo aplicable, por las del Estado de Zacatecas. Para su interpretación, las partes se someten a los tribunales competentes de la ciudad de Zacatecas, Zac., sin perjuicio de los derechos que te otorga la Ley Federal de Protección al Consumidor.</p>
+      <p>Estos términos se rigen por las leyes de los Estados Unidos Mexicanos. Para su interpretación, las partes se someten a los tribunales competentes de <span data-cfg="encargo.jurisdiccion">Zacatecas, Zacatecas</span>, sin perjuicio de los derechos que te otorga la Ley Federal de Protección al Consumidor.</p>
     </article>
   </main>
 

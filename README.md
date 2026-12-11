@@ -16,12 +16,17 @@ El abogado independiente pierde clientes en el hueco que hay entre el **«¿cuá
 
 Este sitio cierra ese hueco: el cliente ve el precio (con IVA incluido), paga, agenda y sabe qué va a recibir, sin esperar a que le contesten. Lo que no tiene precio fijo se convierte en una solicitud de cotización ordenada que llega a tu correo.
 
+Además, antes de pagar el cliente **lee y acepta una carta de encargo** con tus reglas (alcance, entregables, reprogramación, jurisdicción). Queda una constancia con folio, fecha y huella digital, así que el «yo no sabía que no incluía eso» deja de ser tu problema.
+
+**Cualquier abogado puede tener su propia página sin programar** con [`crear.html`](#crea-tu-despacho-en-línea-crearhtml): llena 4 pasos y obtiene una liga que ya funciona. Pinea Estudio Legal queda como página de ejemplo.
+
 ---
 
 ## Estructura
 
 ```
-├── config.js              ← EL ÚNICO ARCHIVO QUE NECESITAS EDITAR
+├── config.js              ← EL ÚNICO ARCHIVO QUE NECESITAS EDITAR (o usa crear.html)
+├── crear.html             «Crea tu despacho en línea»: formulario en 4 pasos + vista previa
 ├── encargo.js             Plantilla de la carta de encargo (texto legal)
 ├── index.html             Inicio
 ├── contratar.html         Flujo de compra (?servicio=id)
@@ -34,7 +39,8 @@ Este sitio cierra ese hueco: el cliente ve el precio (con IVA incluido), paga, a
 ├── vercel.json            Cabeceras de caché y seguridad
 └── assets/
     ├── css/styles.css
-    ├── js/ (app.js, inicio.js, contratar.js, gracias.js, cotizar.js)
+    ├── js/ configuracion.js  Lee la configuración de la liga (#c=…) o de config.js
+    ├── js/ (app.js, inicio.js, contratar.js, gracias.js, cotizar.js, carta.js, legal.js, crear.js)
     └── img/ (logos, isotipo, patrón de marca, foto)
 ```
 
@@ -112,6 +118,37 @@ Si cambia el precio (por ejemplo, el número de trabajadores), la carta se vuelv
 - Mientras `encargo.revisado` sea `false`, la carta muestra «BORRADOR – revisar por la abogada».
 
 > La constancia es un registro de aceptación electrónica; su valor probatorio debe valorarlo la abogada. Conserva los correos de Formspree: son tu copia del texto y de la huella.
+
+---
+
+## Crea tu despacho en línea (`crear.html`)
+
+Para abogados que no programan. Abre `tu-sitio.vercel.app/crear.html` (en la página de inicio está la franja **«¿Eres abogado? Crea tu propia página de contratación →»**).
+
+1. **Tus datos:** nombre, cédula profesional, ciudad, WhatsApp, correo, logo (una liga `https://` a la imagen; si no hay, se usan tus iniciales) y color principal. Con ese color se calcula el resto de la paleta; si es muy claro, te pide uno más oscuro para que se lea el texto de los botones.
+2. **Tus servicios:** agrega o quita servicios con nombre, descripción, qué recibe el cliente y precio: **fijo**, **por rangos** de trabajadores (los rangos deben ir seguidos, p. ej. 1–5, 6–10) o **por cotización** (con un «desde» opcional).
+3. **Tus ligas:** una Stripe Payment Link por servicio de precio fijo y una por cada rango, tu formulario de Formspree y la liga de tu agenda. Todas son opcionales: lo que falte funciona en modo demostración. También puedes activar SPEI con tu CLABE.
+4. **Tus reglas:** cuántas veces se puede reprogramar y con cuántas horas de aviso, qué entregas después de la asesoría, tu nombre legal, domicilio y jurisdicción. Con esto se llenan la carta de encargo, los términos y el aviso de privacidad.
+
+Cada paso revisa los datos y, si algo falta, muestra la lista de errores con una liga a cada campo. La **vista previa** se actualiza mientras escribes (al lado en computadora, debajo en celular) y puedes ver el inicio, la página de contratar, la carta de ejemplo, los términos y el aviso de privacidad.
+
+Al terminar obtienes:
+
+- **Tu liga**, que ya funciona: `tu-sitio.vercel.app/#c=…`. Toda tu configuración va dentro de la liga (JSON comprimido en base64), así que no hay servidor ni base de datos. Si la liga no trae `#c=`, el sitio usa `config.js` (Pinea).
+- **«Descargar mi config.js»**, por si quieres publicar tu propio sitio: sustituye el `config.js` de esta plantilla por el tuyo y sigue la sección [Desplegar en Vercel](#desplegar-en-vercel).
+- **Tus documentos** ya llenados: carta de encargo (ejemplo), términos de contratación y aviso de privacidad.
+- La **dirección de redirección** que debes pegar en cada Payment Link de Stripe.
+- Una liga para **editar tu página** después. Tu avance también queda guardado en ese navegador.
+
+### Límites (léelos antes de compartir tu liga)
+
+- **Pagos en modo prueba.** Mientras uses Payment Links de prueba no se cobra nada. Cámbialas por las de modo real solo cuando hayas probado todo el flujo.
+- **La liga de agenda es pública.** Cualquiera que la tenga puede reservar, aunque no haya pagado. Revisa en tu calendario que cada cita tenga su folio o pago.
+- **La liga es larga** (1,500–3,000 caracteres) porque lleva toda tu configuración. Puedes acortarla con un acortador de ligas. Quien la tenga puede leer lo que pusiste en ella (es información que de todos modos es pública en tu página).
+- **Cambiar algo = nueva liga.** Si editas tu página, comparte la liga nueva; la anterior sigue mostrando los datos viejos.
+- **El regreso de Stripe** a `gracias.html` recupera tu configuración de la misma pestaña del navegador. Si el cliente paga en otro navegador o dispositivo, verá la página sin tus datos; tu cliente siempre puede escribirte por WhatsApp con su folio.
+- **No es asesoría legal sobre tus documentos.** La carta, los términos y el aviso son borradores: revísalos antes de usarlos con clientes y marca la casilla «Ya revisé» para quitar el letrero BORRADOR.
+- Los navegadores muy viejos que no pueden comprimir generan una liga sin comprimir (`#j=…`), más larga pero igual de funcional.
 
 ---
 

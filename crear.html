@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crea tu despacho en línea · Pinea Estudio Legal</title>
+  <meta name="description" content="Crea gratis tu página de contratación legal: servicios con precio, pago en línea, agenda y carta de encargo. Sin programar.">
+  <meta name="theme-color" content="#fbfdf0">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="config.js" defer></script>
+  <script src="assets/js/configuracion.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/crear.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header id="header" class="header"></header>
+
+  <main id="contenido" class="crear">
+    <div class="contenedor">
+      <p class="eyebrow">Para abogados independientes</p>
+      <h1>Crea tu despacho en línea.</h1>
+      <p class="intro">Tus clientes eligen, pagan, agendan y aceptan tu carta de encargo desde el celular. Llena 4 pasos y te damos una liga que ya funciona; mira cómo queda en la vista previa.</p>
+
+      <div class="crear-grid">
+        <!-- ===================== FORMULARIO ===================== -->
+        <section aria-label="Formulario">
+          <ol class="pasos-crear" id="pasos-crear">
+            <li><button type="button" data-ir="1">1 · Tus datos</button></li>
+            <li><button type="button" data-ir="2">2 · Servicios</button></li>
+            <li><button type="button" data-ir="3">3 · Ligas</button></li>
+            <li><button type="button" data-ir="4">4 · Reglas</button></li>
+          </ol>
+
+          <form id="form-crear" class="form" novalidate>
+            <div id="errores" class="resumen-errores oculto" role="alert" tabindex="-1"></div>
+
+            <!-- Paso 1 -->
+            <fieldset class="paso-crear" data-paso="1">
+              <legend class="sr-only">Paso 1: tus datos</legend>
+              <h2>Tus datos</h2>
+              <div class="campo">
+                <span class="etiqueta" id="lbl-genero">¿Cómo te presentas?</span>
+                <div class="opciones" role="radiogroup" aria-labelledby="lbl-genero">
+                  <label><input type="radio" name="genero" value="f" checked> Abogada</label>
+                  <label><input type="radio" name="genero" value="m"> Abogado</label>
+                </div>
+              </div>
+              <div class="campo">
+                <label for="f-nombre">Tu nombre como lo verán tus clientes</label>
+                <input id="f-nombre" name="nombre" type="text" autocomplete="name" placeholder="Ej. Lic. Ana Torres Ruiz" aria-describedby="f-nombre-error">
+                <span class="error" id="f-nombre-error"></span>
+              </div>
+              <div class="campo">
+                <label for="f-despacho">Nombre del despacho <span class="ayuda">(opcional)</span></label>
+                <input id="f-despacho" name="despacho" type="text" autocomplete="organization" placeholder="Si lo dejas vacío, usamos tu nombre" aria-describedby="f-despacho-error">
+                <span class="error" id="f-despacho-error"></span>
+              </div>
+              <div class="dos-col">
+                <div class="campo">
+                  <label for="f-cedula">Cédula profesional</label>
+                  <input id="f-cedula" name="cedula" type="text" inputmode="numeric" maxlength="8" placeholder="7 u 8 dígitos" aria-describedby="f-cedula-error">
+                  <span class="error" id="f-cedula-error"></span>
+                </div>
+                <div class="campo">
+                  <label for="f-ciudad">Ciudad</label>
+                  <input id="f-ciudad" name="ciudad" type="text" placeholder="Ej. Aguascalientes, Ags." aria-describedby="f-ciudad-error">
+                  <span class="error" id="f-ciudad-error"></span>
+                </div>
+              </div>
+              <div class="dos-col">
+                <div class="campo">
+                  <label for="f-whatsapp">WhatsApp</label>
+                  <input id="f-whatsapp" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10 dígitos" aria-describedby="f-whatsapp-error">
+                  <span class="error" id="f-whatsapp-error"></span>
+                </div>
+                <div class="campo">
+                  <label for="f-correo">Correo</label>
+                  <input id="f-correo" name="correo" type="email" autocomplete="email" placeholder="tu@correo.com" aria-describedby="f-correo-error">
+                  <span class="error" id="f-correo-error"></span>
+                </div>
+              </div>
+              <div class="campo">
+                <label for="f-instagram">Instagram <span class="ayuda">(opcional, sin @)</span></label>
+                <input id="f-instagram" name="instagram" type="text" autocapitalize="none" aria-describedby="f-instagram-error">
+                <span class="error" id="f-instagram-error"></span>
+              </div>
+              <div class="campo">
+                <label for="f-logo">Logo: liga de la imagen <span class="ayuda">(opcional)</span></label>
+                <input id="f-logo" name="logo" type="url" inputmode="url" placeholder="https://… .png o .svg" aria-describedby="f-logo-ayuda f-logo-error">
+                <span class="ayuda" id="f-logo-ayuda">Si no tienes, usamos tus iniciales. Debe empezar con https:// y abrir directo la imagen.</span>
+                <span class="error" id="f-logo-error"></span>
+              </div>
+              <div class="campo">
+                <label for="f-color">Color principal</label>
+                <div class="color-fila">
+                  <input id="f-color" name="color" type="color" value="#6b855d" aria-describedby="f-color-error">
+                  <input id="f-color-hex" type="text" maxlength="7" value="#6b855d" aria-label="Color en código hexadecimal" style="max-width:130px">
+                  <div class="muestras" id="muestras" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <span class="ayuda">Con él calculamos el resto de la paleta. Debe ser lo bastante oscuro para leer texto blanco encima.</span>
+                <span class="error" id="f-color-error"></span>
+              </div>
+            </fieldset>
+
+            <!-- Paso 2 -->
+            <fieldset class="paso-crear" data-paso="2" hidden>
+              <legend class="sr-only">Paso 2: tus servicios</legend>
+              <h2>Tus servicios</h2>
+              <p class="ayuda">Escríbelos como los diría tu cliente. Con precio fijo o por rangos se contratan y pagan en línea; «por cotización» solo pide datos.</p>
+              <div id="lista-servicios" class="form"></div>
+              <button type="button" class="btn btn-borde btn-chico" id="btn-agregar">+ Agregar servicio</button>
+            </fieldset>
+
+            <!-- Paso 3 -->
+            <fieldset class="paso-crear" data-paso="3" hidden>
+              <legend class="sr-only">Paso 3: tus ligas</legend>
+              <h2>Tus ligas</h2>
+              <p class="aviso aviso-info">Todas son opcionales. Lo que dejes vacío funciona en <strong>modo demostración</strong>: no cobra ni envía correos, para que pruebes tu página primero.</p>
+              <div class="campo">
+                <label for="f-formspree">Formulario (Formspree)</label>
+                <input id="f-formspree" name="formspree" type="url" placeholder="https://formspree.io/f/abcd1234" aria-describedby="f-formspree-ayuda f-formspree-error">
+                <span class="ayuda" id="f-formspree-ayuda">Recibe en tu correo los datos de cada cliente. Créalo gratis en formspree.io → New form.</span>
+                <span class="error" id="f-formspree-error"></span>
+              </div>
+              <div class="campo">
+                <label for="f-agenda">Liga de tu agenda</label>
+                <input id="f-agenda" name="agenda" type="url" placeholder="https://calendar.app.google/…" aria-describedby="f-agenda-ayuda f-agenda-error">
+                <span class="ayuda" id="f-agenda-ayuda">Google Calendar → Crear → Agenda de citas → Compartir. Es una liga pública: cualquiera que la tenga puede reservar.</span>
+                <span class="error" id="f-agenda-error"></span>
+              </div>
+              <div id="ligas-stripe"></div>
+              <details class="campo">
+                <summary style="cursor:pointer;font-weight:600">Pago por transferencia SPEI (opcional)</summary>
+                <div class="form" style="margin-top:14px">
+                  <div class="dos-col">
+                    <div class="campo">
+                      <label for="f-banco">Banco</label>
+                      <input id="f-banco" name="banco" type="text" aria-describedby="f-banco-error">
+                      <span class="error" id="f-banco-error"></span>
+                    </div>
+                    <div class="campo">
+                      <label for="f-titular">Titular de la cuenta</label>
+                      <input id="f-titular" name="titular" type="text" aria-describedby="f-titular-error">
+                      <span class="error" id="f-titular-error"></span>
+                    </div>
+                  </div>
+                  <div class="campo">
+                    <label for="f-clabe">CLABE interbancaria</label>
+                    <input id="f-clabe" name="clabe" type="text" inputmode="numeric" maxlength="22" placeholder="18 dígitos" aria-describedby="f-clabe-error">
+                    <span class="error" id="f-clabe-error"></span>
+                  </div>
+                  <p class="ayuda" style="margin:0">Si no llenas la CLABE, tus clientes solo verán el pago con tarjeta.</p>
+                </div>
+              </details>
+            </fieldset>
+
+            <!-- Paso 4 -->
+            <fieldset class="paso-crear" data-paso="4" hidden>
+              <legend class="sr-only">Paso 4: tus reglas</legend>
+              <h2>Tus reglas</h2>
+              <p class="ayuda">Con esto se llenan tu carta de encargo y tus términos de contratación.</p>
+              <div class="dos-col">
+                <div class="campo">
+                  <label for="f-reprog-veces">Reprogramaciones permitidas</label>
+                  <select id="f-reprog-veces" name="reprogVeces">
+                    <option value="0">Ninguna</option>
+                    <option value="1" selected>Una vez</option>
+                    <option value="2">Hasta dos veces</option>
+                  </select>
+                </div>
+                <div class="campo">
+                  <label for="f-reprog-horas">Avisando con al menos (horas)</label>
+                  <input id="f-reprog-horas" name="reprogHoras" type="number" inputmode="numeric" min="1" max="168" value="24" aria-describedby="f-reprog-horas-error">
+                  <span class="error" id="f-reprog-horas-error"></span>
+                </div>
+              </div>
+              <div class="campo">
+                <label for="f-entregables">Qué entregas después de la asesoría</label>
+                <textarea id="f-entregables" name="entregables" rows="3" aria-describedby="f-entregables-ayuda f-entregables-error"></textarea>
+                <span class="ayuda" id="f-entregables-ayuda">Va en la cláusula de entregables. Escríbelo en tercera persona («la Abogada envía…»).</span>
+                <span class="error" id="f-entregables-error"></span>
+              </div>
+              <div class="campo">
+                <label for="f-nombre-legal">Nombre legal completo <span class="ayuda">(como en tu cédula)</span></label>
+                <input id="f-nombre-legal" name="nombreLegal" type="text" aria-describedby="f-nombre-legal-error">
+                <span class="error" id="f-nombre-legal-error"></span>
+              </div>
+              <div class="campo">
+                <label for="f-domicilio">Domicilio para la carta y el aviso de privacidad</label>
+                <input id="f-domicilio" name="domicilio" type="text" placeholder="Calle y número, colonia, ciudad, estado" aria-describedby="f-domicilio-error">
+                <span class="error" id="f-domicilio-error"></span>
+              </div>
+              <div class="campo">
+                <label for="f-jurisdiccion">Jurisdicción <span class="ayuda">(tribunales de…)</span></label>
+                <input id="f-jurisdiccion" name="jurisdiccion" type="text" placeholder="Ej. Aguascalientes, Aguascalientes" aria-describedby="f-jurisdiccion-error">
+                <span class="error" id="f-jurisdiccion-error"></span>
+              </div>
+              <label class="check"><input type="checkbox" id="f-revisado" name="revisado"> <span>Ya revisé el texto de mi carta de encargo y la uso como definitiva (quita el letrero «BORRADOR»).</span></label>
+            </fieldset>
+
+            <!-- Resultado -->
+            <section class="paso-crear resultado-final" data-paso="5" hidden aria-labelledby="t-listo" tabindex="-1">
+              <h2 id="t-listo">¡Tu página está lista!</h2>
+              <p>Esta liga ya funciona: compártela con tus clientes, ponla en tu Instagram o en tu firma de correo.</p>
+              <div class="campo">
+                <label for="liga-final">Tu liga</label>
+                <div class="liga-generada">
+                  <input id="liga-final" type="text" readonly>
+                  <button type="button" class="btn btn-oscuro btn-chico" id="btn-copiar-liga">Copiar</button>
+                </div>
+                <span class="ayuda" id="liga-largo"></span>
+              </div>
+              <div class="botones">
+                <a class="btn btn-primario" id="btn-abrir-liga" href="#" target="_blank" rel="noopener">Abrir mi página</a>
+                <button type="button" class="btn btn-borde" id="btn-descargar">Descargar mi config.js</button>
+              </div>
+              <h3 style="margin-top:12px">Tus documentos, ya con tus datos</h3>
+              <div class="docs">
+                <a id="doc-carta" href="#" target="_blank" rel="noopener">Carta de encargo</a>
+                <a id="doc-terminos" href="#" target="_blank" rel="noopener">Términos de contratación</a>
+                <a id="doc-privacidad" href="#" target="_blank" rel="noopener">Aviso de privacidad</a>
+              </div>
+              <p class="aviso aviso-alerta">Son <strong>borradores</strong> que debes revisar antes de usarlos con clientes. Los pagos con Stripe funcionan en modo prueba mientras uses ligas de prueba.</p>
+              <details>
+                <summary style="cursor:pointer;font-weight:600">Redirección para tus ligas de Stripe</summary>
+                <p class="ayuda">En cada Payment Link → «Después del pago» → «Redirigir a tu sitio web», pega la dirección de su servicio:</p>
+                <ul id="lista-redirecciones" class="ayuda" style="word-break:break-all"></ul>
+              </details>
+              <p class="ayuda">Para editar después, guarda esta liga: <a id="liga-editar" href="#">editar mi página</a>. Tus cambios también quedan guardados en este navegador.</p>
+              <div class="navegacion"><button type="button" class="btn btn-borde" data-ir="4">← Volver a editar</button></div>
+            </section>
+
+            <div class="navegacion" id="navegacion">
+              <button type="button" class="btn btn-borde" id="btn-atras">← Atrás</button>
+              <button type="submit" class="btn btn-primario" id="btn-siguiente">Siguiente</button>
+            </div>
+            <p class="ayuda" style="text-align:center"><button type="button" class="btn-texto" id="btn-reiniciar">Empezar de cero</button></p>
+          </form>
+        </section>
+
+        <!-- ===================== VISTA PREVIA ===================== -->
+        <section class="vista" aria-labelledby="t-vista">
+          <div class="vista-barra">
+            <h2 id="t-vista" style="font-size:1.2rem;margin:0">Vista previa</h2>
+            <label class="sr-only" for="vista-pagina">Página de la vista previa</label>
+            <select id="vista-pagina">
+              <option value="index.html">Inicio</option>
+              <option value="contratar">Contratar</option>
+              <option value="carta">Carta de encargo</option>
+              <option value="terminos.html">Términos</option>
+              <option value="privacidad.html">Aviso de privacidad</option>
+            </select>
+          </div>
+          <div class="vista-marco"><iframe id="vista-iframe" title="Vista previa de tu página" loading="lazy"></iframe></div>
+          <p class="ayuda" id="vista-estado" aria-live="polite" style="margin-top:8px">Se actualiza mientras escribes.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer id="footer" class="footer"></footer>
+</body>
+</html>

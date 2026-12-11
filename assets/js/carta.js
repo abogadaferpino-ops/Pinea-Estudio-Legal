@@ -1,8 +1,30 @@
 /* Vista imprimible de la carta de encargo aceptada (desde sessionStorage). */
-(function () {
+window.PineaConfigLista.then(function () {
   'use strict';
   var P = window.Pinea, E = window.PineaEncargo, $ = P.$;
   var g = E.leer();
+
+  /* Modo ejemplo (carta.html?ejemplo=1 o ?ejemplo=idServicio): carta sin cliente, para revisarla */
+  var ej = P.param('ejemplo');
+  if (ej) {
+    var C = P.config;
+    var sv = P.servicio(ej) || P.principal || C.servicios.filter(function (x) { return x.tipo === 'compra'; })[0] || C.servicios[0];
+    if (!sv) { $('#sin-carta').classList.remove('oculto'); return; }
+    var precio = P.precioDesde(sv) || 0;
+    var rango = sv.rangos && sv.rangos.length ? sv.rangos[0].min + '–' + sv.rangos[0].max + ' ' + (sv.etiquetaUnidad || 'trabajadores') : '';
+    var texto = E.generar({ servicio: sv, precio: precio, rango: rango,
+      folio: ((C.spei && C.spei.prefijoFolio) || 'PIN') + '-EJEMPLO', cliente: {} });
+    g = { texto: texto, constancia: null };
+    $('#con-carta').classList.remove('oculto');
+    var sec = $('.constancia');
+    sec.innerHTML = '<h2>Carta de encargo de ejemplo</h2><p style="margin:0">Así la verá tu cliente antes de pagar <strong>' + P.esc(sv.nombre) +
+      '</strong>. Su nombre, negocio y correo se llenan solos cuando contrata.</p>';
+    $('#texto-carta').innerHTML = E.html(texto);
+    document.title = 'Carta de encargo de ejemplo · ' + C.despacho.nombre;
+    $('#btn-imprimir').addEventListener('click', function () { window.print(); });
+    $('#btn-txt').classList.add('oculto');
+    return;
+  }
 
   if (!g || !g.constancia || !g.texto) { $('#sin-carta').classList.remove('oculto'); return; }
   var k = g.constancia;
@@ -34,4 +56,4 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
-})();
+});

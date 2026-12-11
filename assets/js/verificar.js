@@ -1,5 +1,5 @@
 /* Verificación: ¿el texto pegado coincide con la huella SHA-256? */
-(function () {
+window.PineaConfigLista.then(function () {
   'use strict';
   var P = window.Pinea, E = window.PineaEncargo, $ = P.$;
   var form = $('#form-verificar'), res = $('#resultado');
@@ -30,4 +30,4 @@
       res.textContent = err.message;
     });
   });
-})();
+});

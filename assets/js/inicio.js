@@ -1,5 +1,5 @@
 /* Página de inicio: tarjetas de servicios por categoría y testimonios. */
-(function () {
+window.PineaConfigLista.then(function () {
   'use strict';
   var P = window.Pinea, C = P.config;
 
@@ -16,14 +16,11 @@
       ? (s.rangos ? 'IVA incluido · según número de ' + (s.etiquetaUnidad || 'trabajadores') : 'IVA incluido')
       : (P.precioDesde(s) ? 'IVA incluido · precio final según tu caso' : 'Te respondemos en máximo 24 h hábiles');
     var precio = compra && s.rangos ? 'Desde ' + P.dinero(P.precioDesde(s)) : P.textoPrecio(s);
+    var filas = [['Qué está pasando', s.pasando], ['Qué hacemos', s.hacemos], ['Qué recibes', s.recibes]]
+      .filter(function (f) { return f[1]; });
     return '<article class="tarjeta">' +
-      '<p class="tarjeta-tipo">' + P.esc(s.nombre) + '</p>' +
-      '<h3>' + P.esc(s.necesidad) + '</h3>' +
-      '<dl>' +
-        '<div><dt>Qué está pasando</dt><dd>' + P.esc(s.pasando) + '</dd></div>' +
-        '<div><dt>Qué hacemos</dt><dd>' + P.esc(s.hacemos) + '</dd></div>' +
-        '<div><dt>Qué recibes</dt><dd>' + P.esc(s.recibes) + '</dd></div>' +
-      '</dl>' +
+      (s.necesidad ? '<p class="tarjeta-tipo">' + P.esc(s.nombre) + '</p><h3>' + P.esc(s.necesidad) + '</h3>' : '<h3>' + P.esc(s.nombre) + '</h3>') +
+      '<dl>' + filas.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + P.esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       '<div class="tarjeta-pie">' +
         '<p class="precio">' + P.esc(precio) + '<small>' + P.esc(nota) + '</small></p>' +
         '<a class="btn ' + (compra ? 'btn-primario' : 'btn-borde') + ' btn-bloque" href="' + P.urlServicio(s) + '">' +
@@ -49,6 +46,7 @@
         '<div class="tarjetas">' + lista.map(tarjeta).join('') + '</div></div>';
     }).join('');
 
+    if (cats.length < 2) tabs.classList.add('oculto'); // una sola categoría: sin pestañas
     var botones = P.$$('.tab', tabs);
     function activar(btn, enfocar) {
       botones.forEach(function (b) {
@@ -87,4 +85,4 @@
       }).join('');
     }
   }
-})();
+});

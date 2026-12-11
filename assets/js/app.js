@@ -1,12 +1,15 @@
-/* Pinea — utilidades compartidas: marca, header, footer, WhatsApp, Formspree.
-   No necesitas editar este archivo: todo sale de config.js. */
-(function () {
+/* Utilidades compartidas: marca, header, footer, WhatsApp, Formspree.
+   No necesitas editar este archivo: todo sale de config.js o de la liga (#c=…). */
+window.PineaConfigLista.then(function () {
   'use strict';
   var C = window.PINEA_CONFIG;
   if (!C) { console.error('Falta config.js'); return; }
+  var CFG = window.PineaConfig;
+  var esLiga = CFG.modo === 'liga';
 
   var P = window.Pinea = {};
   P.config = C;
+  P.esLiga = esLiga;
 
   /* ---------- Utilidades ---------- */
   P.$ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
@@ -32,7 +35,7 @@
   };
   P.precioDesde = function (s) {
     if (s.precio) return s.precio;
-    if (s.rangos) return s.rangos[0].precio;
+    if (s.rangos && s.rangos.length) return s.rangos[0].precio;
     return s.precioDesde || null;
   };
   P.textoPrecio = function (s) {
@@ -43,6 +46,13 @@
   P.urlServicio = function (s) {
     return (s.tipo === 'compra' ? 'contratar.html' : 'cotizar.html') + '?servicio=' + encodeURIComponent(s.id);
   };
+  /* Servicio de entrada (botones «Agenda tu asesoría»): config.servicioPrincipal o el primero de precio fijo. */
+  P.principal = (function () {
+    var s = C.servicioPrincipal && P.servicio(C.servicioPrincipal);
+    if (s && s.tipo === 'compra') return s;
+    return C.servicios.filter(function (x) { return x.tipo === 'compra' && x.precio; })[0] ||
+      C.servicios.filter(function (x) { return x.tipo === 'compra'; })[0] || null;
+  })();
   P.wa = function (mensaje) {
     return 'https://wa.me/' + C.contacto.whatsapp + (mensaje ? '?text=' + encodeURIComponent(mensaje) : '');
   };
@@ -53,8 +63,49 @@
     var buf = new Uint32Array(4);
     (window.crypto || window.msCrypto).getRandomValues(buf);
     for (var i = 0; i < 4; i++) r += abc[buf[i] % abc.length];
-    return (C.spei.prefijoFolio || 'PIN') + '-' + aamm + '-' + r;
+    return ((C.spei && C.spei.prefijoFolio) || 'PIN') + '-' + aamm + '-' + r;
   };
+  P.iniciales = function (nombre) {
+    var limpio = String(nombre || '').replace(/\b(lic|licda|licdo|abog|abogada|abogado|mtra|mtro|dra|dr)\.?\s+/gi, '');
+    var p = limpio.trim().split(/\s+/).filter(Boolean);
+    return ((p[0] || '?').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase();
+  };
+  /* Reprogramación como texto: «una sola vez, avisando con al menos 24 horas de anticipación». */
+  P.reprogramacion = function () {
+    var r = (C.encargo && C.encargo.reprogramacion) || { veces: 1, horas: 24 };
+    var v = Number(r.veces), h = Number(r.horas) || 24;
+    if (!v) return null;
+    return (v === 1 ? 'una sola vez' : 'hasta ' + v + ' veces') + ', avisando con al menos ' + h + ' horas de anticipación';
+  };
+
+  /* ---------- Enlaces que conservan la configuración de la liga ---------- */
+  function interno(href) {
+    return href && !/^([a-z]+:|\/\/|#)/i.test(href) && /\.html(\?|#|$)/.test(href);
+  }
+  P.enlace = function (href) {
+    if (!esLiga || !interno(href)) return href;
+    var i = href.indexOf('#'), base = i > -1 ? href.slice(0, i) : href, ancla = i > -1 ? href.slice(i + 1) : '';
+    return base + '#' + CFG.hash + (ancla ? '&ir=' + ancla : '');
+  };
+  P.ir = function (href) { location.href = P.enlace(href); };
+  if (esLiga) {
+    // Clics en enlaces internos y anclas: no perder la configuración del hash.
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest('a[href]');
+      if (!a) return;
+      var href = a.getAttribute('href');
+      if (href.charAt(0) === '#' && href.length > 1) {
+        var destino = document.getElementById(href.slice(1));
+        if (destino) { e.preventDefault(); destino.scrollIntoView({ behavior: 'smooth' }); }
+        return;
+      }
+      if (!interno(href)) return;
+      e.preventDefault();
+      if (a.target === '_blank') window.open(P.enlace(href), '_blank', 'noopener');
+      else P.ir(href);
+    });
+  }
 
   /* Envía datos a Formspree. Si el endpoint está PENDIENTE, simula el envío (modo demo). */
   P.enviar = function (datos) {
@@ -84,11 +135,11 @@
   P.validar = function (form) {
     var primero = null;
     P.$$('input, select, textarea', form).forEach(function (el) {
-      if (el.closest('[hidden]') || el.disabled || el.type === 'hidden') return;
+      if (el.closest('[hidden], .oculto') || el.disabled || el.type === 'hidden') return;
       var err = el.id && document.getElementById(el.id + '-error');
       var ok = el.checkValidity();
       el.setAttribute('aria-invalid', ok ? 'false' : 'true');
-      if (err) err.textContent = ok ? '' : (el.dataset.error || el.validationMessage);
+      if (err) err.textContent = ok ? '' : (el.validity.customError ? el.validationMessage : (el.dataset.error || el.validationMessage));
       if (!ok && !primero) primero = el;
     });
     if (primero) primero.focus();
@@ -103,7 +154,7 @@
   raiz.setProperty('--fondo', C.colores.fondo);
   raiz.setProperty('--font-titulos', C.tipografias.titulos);
   raiz.setProperty('--font-texto', C.tipografias.texto);
-  raiz.setProperty('--patron', 'url("' + new URL(C.despacho.patron, document.baseURI).href + '")');
+  raiz.setProperty('--patron', C.despacho.patron ? 'url("' + new URL(C.despacho.patron, document.baseURI).href + '")' : 'none');
   if (C.tipografias.googleFonts) {
     var lf = document.createElement('link');
     lf.rel = 'stylesheet'; lf.href = C.tipografias.googleFonts;
@@ -112,21 +163,62 @@
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = C.colores.fondo;
 
-  /* ---------- Rellenar datos simples desde config ----------
+  /* Monograma con iniciales (cuando no hay logo) */
+  P.monograma = function (clase) {
+    return '<span class="monograma ' + (clase || '') + '" aria-hidden="true">' + P.esc(P.iniciales(C.despacho.abogada || C.despacho.nombre)) + '</span>';
+  };
+  function logoHTML(src, clase) {
+    if (src) return '<img src="' + P.esc(src) + '" alt="' + P.esc(C.despacho.nombre) + '" class="' + (clase || '') + '">';
+    return '<span class="logo-texto">' + P.monograma() + '<span>' + P.esc(C.despacho.nombre) + '</span></span>';
+  }
+
+  if (C.despacho.nombre !== 'Pinea Estudio Legal') {
+    // Título del despacho (las páginas traen el de Pinea escrito en el HTML)
+    var t = document.title;
+    document.title = /^Pinea Estudio Legal ·/.test(t) || !/·/.test(t)
+      ? C.despacho.nombre + (C.despacho.ciudad ? ' · ' + C.despacho.ciudad : '')
+      : t.replace(/·[^·]*$/, '· ' + C.despacho.nombre);
+  }
+  if (!C.despacho.isotipo) {
+    {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="' + C.colores.oscuro +
+        '"/><text x="32" y="41" font-family="Georgia,serif" font-size="26" text-anchor="middle" fill="' + C.colores.fondo + '">' +
+        P.esc(P.iniciales(C.despacho.abogada || C.despacho.nombre)) + '</text></svg>';
+      var ico = document.querySelector('link[rel="icon"]');
+      if (ico) { ico.type = 'image/svg+xml'; ico.href = 'data:image/svg+xml,' + encodeURIComponent(svg); }
+    }
+  }
+
+  /* ---------- Rellenar datos simples desde la configuración ----------
      data-cfg="despacho.nombre"  → texto
-     data-precio="asesoria"      → "$580"
-     data-wa="Mensaje"           → href de WhatsApp                       */
+     data-precio="principal"     → "$580" (o el id de un servicio)
+     data-wa="Mensaje"           → href de WhatsApp
+     data-principal              → enlace al servicio de entrada              */
   function ruta(obj, path) { return path.split('.').reduce(function (a, k) { return a ? a[k] : undefined; }, obj); }
   function rellenar(ctx) {
     P.$$('[data-cfg]', ctx).forEach(function (el) {
       var v = ruta(C, el.dataset.cfg);
-      if (v == null) return;
+      if (v == null || v === '') return;
       el.textContent = v;
       if (el.tagName === 'A' && el.dataset.cfg === 'contacto.correo') el.href = 'mailto:' + v;
     });
-    P.$$('[data-precio]', ctx).forEach(function (el) { var s = P.servicio(el.dataset.precio); if (s) el.textContent = P.textoPrecio(s); });
+    P.$$('[data-precio]', ctx).forEach(function (el) {
+      var s = el.dataset.precio === 'principal' ? P.principal : P.servicio(el.dataset.precio);
+      if (s) el.textContent = P.textoPrecio(s);
+    });
+    P.$$('[data-principal]', ctx).forEach(function (el) {
+      if (P.principal) el.setAttribute('href', P.urlServicio(P.principal));
+      else if (el.dataset.principal === 'ocultar') el.classList.add('oculto');
+      else { el.setAttribute('href', 'index.html#servicios'); el.textContent = 'Ver servicios'; }
+    });
     P.$$('[data-wa]', ctx).forEach(function (el) {
       el.href = P.wa(el.dataset.wa); el.target = '_blank'; el.rel = 'noopener';
+    });
+    P.$$('[data-reprogramacion]', ctx).forEach(function (el) {
+      var r = P.reprogramacion();
+      el.textContent = r
+        ? 'Sí, ' + r + ' por WhatsApp o correo. Así podemos ofrecer ese horario a alguien más.'
+        : 'Por el momento no es posible reprogramar una vez agendada. Si tienes un imprevisto, escríbenos y buscamos una solución.';
     });
   }
   P.rellenar = rellenar;
@@ -142,12 +234,14 @@
       '<li><a href="index.html#servicios">Servicios</a></li>' +
       '<li><a href="index.html#como-funciona">Cómo funciona</a></li>' +
       '<li><a href="index.html#preguntas">Preguntas</a></li>';
-    var cta = '<a class="btn btn-chico btn-primario" href="contratar.html?servicio=asesoria">Agenda tu asesoría</a>';
+    var cta = P.principal
+      ? '<a class="btn btn-chico btn-primario" href="' + P.urlServicio(P.principal) + '">Agenda tu asesoría</a>'
+      : '<a class="btn btn-chico btn-primario" href="cotizar.html">Pide tu cotización</a>';
     h.className = 'header';
     h.innerHTML =
       '<div class="contenedor">' +
         '<a class="header-logo" href="index.html" aria-label="' + P.esc(C.despacho.nombre) + ', ir al inicio">' +
-          '<img src="' + P.esc(C.despacho.logo) + '" alt="' + P.esc(C.despacho.nombre) + '" width="142" height="45"></a>' +
+          logoHTML(C.despacho.logo) + '</a>' +
         '<nav class="nav" aria-label="Principal"><ul>' + enlaces + '<li>' + cta + '</li></ul></nav>' +
         '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-movil" aria-label="Abrir menú">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
@@ -170,19 +264,22 @@
     var f = P.$('#footer');
     if (!f) return;
     var c = C.contacto, d = C.despacho;
-    var tel = c.whatsapp.replace(/^52/, '');
+    var tel = String(c.whatsapp || '').replace(/^52/, '');
     var telFmt = tel.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+    var logo = d.logoClaro
+      ? '<img src="' + P.esc(d.logoClaro) + '" alt="' + P.esc(d.nombre) + '" width="164" height="52" loading="lazy">'
+      : '<span class="logo-texto logo-texto-claro">' + P.monograma() + '<span>' + P.esc(d.nombre) + '</span></span>';
     f.className = 'footer';
     f.innerHTML =
       '<div class="contenedor">' +
         '<div class="footer-grid">' +
-          '<div><a class="footer-logo" href="index.html"><img src="' + P.esc(d.logoClaro) + '" alt="' + P.esc(d.nombre) + '" width="164" height="52" loading="lazy"></a>' +
-            '<p>' + P.esc(d.firma) + '<br>Cédula profesional ' + P.esc(d.cedula) + '</p></div>' +
+          '<div><a class="footer-logo" href="index.html">' + logo + '</a>' +
+            '<p>' + P.esc(d.firma) + (d.cedula ? '<br>Cédula profesional ' + P.esc(d.cedula) : '') + '</p></div>' +
           '<div><h2>Contacto</h2><ul>' +
-            '<li><a href="' + P.wa('Hola, me gustaría información sobre sus servicios.') + '" target="_blank" rel="noopener">WhatsApp ' + P.esc(telFmt) + '</a></li>' +
-            '<li><a href="mailto:' + P.esc(c.correo) + '">' + P.esc(c.correo) + '</a></li>' +
-            '<li><a href="https://instagram.com/' + P.esc(c.instagram) + '" target="_blank" rel="noopener">Instagram @' + P.esc(c.instagram) + '</a></li>' +
-            '<li>' + P.esc(d.ciudad) + '</li>' +
+            (c.whatsapp ? '<li><a href="' + P.wa('Hola, me gustaría información sobre sus servicios.') + '" target="_blank" rel="noopener">WhatsApp ' + P.esc(telFmt) + '</a></li>' : '') +
+            (c.correo ? '<li><a href="mailto:' + P.esc(c.correo) + '">' + P.esc(c.correo) + '</a></li>' : '') +
+            (c.instagram ? '<li><a href="https://instagram.com/' + P.esc(c.instagram) + '" target="_blank" rel="noopener">Instagram @' + P.esc(c.instagram) + '</a></li>' : '') +
+            (d.ciudad ? '<li>' + P.esc(d.ciudad) + '</li>' : '') +
           '</ul></div>' +
           '<div><h2>Legal</h2><ul>' +
             '<li><a href="privacidad.html">Aviso de privacidad</a></li>' +
@@ -197,6 +294,7 @@
 
   /* ---------- WhatsApp flotante ---------- */
   function waFlotante() {
+    if (!C.contacto.whatsapp || P.$('main.crear')) return;
     var a = document.createElement('a');
     a.className = 'wa-flotante';
     a.href = P.wa('Hola, vengo del sitio de ' + C.despacho.nombre + ' y tengo una pregunta.');
@@ -204,6 +302,34 @@
     a.setAttribute('aria-label', 'Escríbenos por WhatsApp');
     a.innerHTML = P.iconoWA;
     document.body.appendChild(a);
+  }
+
+  /* ---------- Contenido del inicio que depende del despacho ---------- */
+  function inicioLiga() {
+    // Franja «¿Eres abogado?»: solo en la página de ejemplo
+    var franja = P.$('#franja-abogados');
+    if (franja && (esLiga || !(C.secciones && C.secciones.franjaCrear))) franja.remove();
+    var arco = (esLiga || !C.despacho.isotipo) && P.$('.hero-arco');
+    if (arco && !C.despacho.isotipo) arco.innerHTML = P.monograma('monograma-grande');
+    else if (arco && C.despacho.isotipo) { var im = P.$('img', arco); if (im) im.src = C.despacho.isotipo; }
+    var sobre = C.sobre;
+    if (sobre && P.$('#sobre-texto')) {
+      if (sobre.titulo) P.$('#t-sobre').textContent = sobre.titulo;
+      P.$('#sobre-texto').innerHTML = (sobre.parrafos || []).map(function (p) { return '<p>' + P.esc(p) + '</p>'; }).join('');
+    }
+    var foto = P.$('#foto-abogada');
+    if (foto) foto.alt = C.despacho.abogada || C.despacho.nombre;
+  }
+
+  /* ---------- Aviso de liga dañada ---------- */
+  function avisoError() {
+    if (!CFG.error) return;
+    var d = document.createElement('p');
+    d.className = 'aviso aviso-alerta aviso-liga';
+    d.setAttribute('role', 'alert');
+    d.textContent = CFG.error;
+    var main = P.$('main');
+    if (main) main.insertBefore(d, main.firstChild);
   }
 
   /* ---------- Copiar al portapapeles ---------- */
@@ -219,5 +345,14 @@
   header();
   footer();
   waFlotante();
+  inicioLiga();
   rellenar(document);
-})();
+  avisoError();
+
+  // Ancla pedida por la liga (#c=…&ir=servicios)
+  var ir = CFG.partesHash(location.hash).ir;
+  if (esLiga && ir) {
+    var dest = document.getElementById(ir);
+    if (dest) setTimeout(function () { dest.scrollIntoView(); }, 60);
+  }
+});

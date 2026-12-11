@@ -1,5 +1,5 @@
 /* Solicitud de cotización (sin pago). */
-(function () {
+window.PineaConfigLista.then(function () {
   'use strict';
   var P = window.Pinea, C = P.config, $ = P.$;
 
@@ -64,4 +64,4 @@
         P.wa('Hola, quiero una cotización de ' + datos.servicio + '.') + '" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.';
     });
   });
-})();
+});

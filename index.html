@@ -14,11 +14,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
   <script src="config.js" defer></script>
+  <script src="assets/js/configuracion.js" defer></script>
   <script src="assets/js/app.js" defer></script>
   <script src="assets/js/inicio.js" defer></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a class="franja" id="franja-abogados" href="crear.html">¿Eres abogado? <strong>Crea tu propia página de contratación →</strong></a>
   <header id="header" class="header"></header>
 
   <main id="contenido">
@@ -32,7 +34,7 @@
           <p class="intro">Acompañamos a micro y pequeños empresarios de <span data-cfg="despacho.zonas">Zacatecas, Guadalupe y Calera</span> a prevenir problemas con sus trabajadores, sus contratos y su marca. Contratas desde tu celular, en tres pasos.</p>
           <div class="botones">
             <a class="btn btn-primario" href="#servicios">Elige tu servicio</a>
-            <a class="btn btn-borde" href="contratar.html?servicio=asesoria">Agenda tu asesoría · <span data-precio="asesoria">$580</span></a>
+            <a class="btn btn-borde" href="contratar.html?servicio=asesoria" data-principal>Agenda tu asesoría · <span data-precio="principal">$580</span></a>
           </div>
           <p class="hero-nota"><span>IVA incluido</span><span>100% a distancia</span><span>Resumen de lectura rápida</span></p>
         </div>
@@ -83,7 +85,7 @@
             <p>Está bien, es lo más común. En una asesoría de 30 minutos revisamos tu situación y te decimos por dónde empezar.</p>
           </div>
           <div class="botones">
-            <a class="btn btn-claro" href="contratar.html?servicio=asesoria">Asesoría · <span data-precio="asesoria">$580</span></a>
+            <a class="btn btn-claro" href="contratar.html?servicio=asesoria" data-principal>Asesoría · <span data-precio="principal">$580</span></a>
             <a class="btn btn-borde" data-wa="Hola, todavía no sé qué servicio necesito. ¿Me orientan?" href="#">Escríbenos por WhatsApp</a>
           </div>
         </div>
@@ -99,9 +101,11 @@
         <div>
           <p class="eyebrow">Quién te atiende</p>
           <h2 id="t-sobre">Hola, soy Fernanda.</h2>
-          <p>Fundé Pinea para que los negocios pequeños de Zacatecas tengan bases legales tan firmes como las de una empresa grande.</p>
-          <p>Nos enfocamos en lo laboral y lo corporativo desde la prevención, porque ordenar a tiempo siempre cuesta menos que resolver un conflicto.</p>
-          <p>Te explicamos todo en palabras claras y por escrito, para que tú decidas con información.</p>
+          <div id="sobre-texto">
+            <p>Fundé Pinea para que los negocios pequeños de Zacatecas tengan bases legales tan firmes como las de una empresa grande.</p>
+            <p>Nos enfocamos en lo laboral y lo corporativo desde la prevención, porque ordenar a tiempo siempre cuesta menos que resolver un conflicto.</p>
+            <p>Te explicamos todo en palabras claras y por escrito, para que tú decidas con información.</p>
+          </div>
           <p class="sobre-firma" data-cfg="despacho.firma">Abogada Fernanda Pino · Fundadora de Pinea Estudio Legal</p>
           <p class="cedula">Cédula profesional <span data-cfg="despacho.cedula">13052819</span></p>
         </div>
@@ -133,7 +137,7 @@
           </details>
           <details>
             <summary>¿Puedo reprogramar mi asesoría?</summary>
-            <p>Sí, una vez, avisándonos con al menos 24 horas de anticipación por WhatsApp o correo. Así podemos ofrecer ese horario a alguien más.</p>
+            <p data-reprogramacion>Sí, una vez, avisándonos con al menos 24 horas de anticipación por WhatsApp o correo. Así podemos ofrecer ese horario a alguien más.</p>
           </details>
           <details>
             <summary>¿Qué pasa después de pagar?</summary>
@@ -158,7 +162,7 @@
         <h2 id="t-cierre">Ordenar hoy es lo que permite crecer mañana.</h2>
         <p class="intro">Empieza con una asesoría de 30 minutos y sal con claridad sobre lo que necesita tu negocio.</p>
         <div class="botones">
-          <a class="btn btn-claro" href="contratar.html?servicio=asesoria">Agenda tu asesoría · <span data-precio="asesoria">$580</span></a>
+          <a class="btn btn-claro" href="contratar.html?servicio=asesoria" data-principal>Agenda tu asesoría · <span data-precio="principal">$580</span></a>
           <a class="btn btn-borde" style="color:inherit;border-color:currentColor" href="#servicios">Ver servicios</a>
         </div>
       </div>

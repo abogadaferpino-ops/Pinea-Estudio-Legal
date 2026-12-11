@@ -8,7 +8,7 @@
    Si cambias cualquier palabra de la plantilla, sube también
    config.encargo.version, para saber qué versión aceptó cada cliente.
    ===================================================================== */
-(function () {
+window.PineaConfigLista.then(function () {
   'use strict';
   var C = window.PINEA_CONFIG;
   var E = window.PineaEncargo = {};
@@ -62,11 +62,22 @@
     var s = o.servicio, d = C.despacho, en = C.encargo || {};
     var cli = o.cliente || {};
     var sitio = String(d.sitioWeb || '').replace(/\/+$/, '');
+    var esLiga = window.PineaConfig && window.PineaConfig.modo === 'liga';
+    // En una liga (#c=…) las páginas legales viven en la misma liga: se citan por su nombre.
+    var urlPrivacidad = esLiga ? 'la sección «Aviso de privacidad» de la página de contratación de ' + d.nombre : sitio + '/privacidad.html';
+    var urlTerminos = esLiga ? 'la sección «Términos de contratación» de la página de contratación de ' + d.nombre : sitio + '/terminos.html';
+    var rp = en.reprogramacion || { veces: 1, horas: 24 };
+    var veces = rp.veces == null ? 1 : Number(rp.veces), horas = Number(rp.horas) || 24;
+    var textoReprog = veces === 0
+      ? 'Una vez agendada, la asesoría no admite reprogramación. '
+      : 'El Cliente puede reprogramar la asesoría ' + (veces === 1 ? 'una sola vez' : 'hasta ' + veces + ' veces') +
+        ', avisando con al menos ' + horas + ' horas de anticipación por WhatsApp o correo electrónico. ';
+    var entregables = sinPunto(en.entregables || 'Además, después de la asesoría la Abogada envía al Cliente sus documentos y un resumen de lectura rápida');
     var nombreCli = limpio(cli.nombre) || '[NOMBRE DEL CLIENTE]';
     var negocioCli = limpio(cli.negocio) || '[NEGOCIO]';
     var correoCli = limpio(cli.correo) || '[CORREO]';
 
-    var incluye = [sinPunto(s.hacemos) + '.', sinPunto(s.recibes) + '.'];
+    var incluye = [s.hacemos, s.recibes].filter(Boolean).map(function (x) { return sinPunto(x) + '.'; });
     if (s.id !== 'asesoria') incluye.push('Una asesoría digital de 30 minutos por Google Meet.');
     var noIncluye = (s.noIncluye || []).concat(en.noIncluyeGeneral || []);
 
@@ -76,7 +87,7 @@
 
     b.push('PRIMERA. Partes.\n' +
       'Por una parte, ' + limpio(en.nombreLegal || d.abogada) + ', abogada con cédula profesional ' + d.cedula +
-      ', quien presta sus servicios bajo el nombre comercial ' + d.nombre + ', con domicilio en ' + limpio(en.domicilio) +
+      (d.nombre && d.nombre !== d.abogada ? ', quien presta sus servicios bajo el nombre comercial ' + d.nombre : '') + ', con domicilio en ' + limpio(en.domicilio) +
       ' (en adelante, «la Abogada»).\n' +
       'Por otra parte, ' + nombreCli + ', en relación con el negocio ' + negocioCli +
       ', con correo electrónico ' + correoCli + ' (en adelante, «el Cliente»).');
@@ -88,13 +99,13 @@
 
     b.push('TERCERA. Honorarios y forma de pago.\n' +
       'Los honorarios son de ' + pesosConLetra(o.precio) + ', con el Impuesto al Valor Agregado incluido. ' +
-      'Se cubren en una sola exhibición y por adelantado, con tarjeta de crédito o débito (procesada por Stripe) ' +
-      'o por transferencia SPEI usando el folio de esta carta como concepto de pago. ' +
+      'Se cubren en una sola exhibición y por adelantado, con tarjeta de crédito o débito (procesada por Stripe)' +
+      (C.spei && C.spei.activo === false ? '. ' : ' o por transferencia SPEI usando el folio de esta carta como concepto de pago. ') +
       'Si el Cliente solicita factura, se emite con los datos fiscales que proporcione.');
 
     b.push('CUARTA. Entregables y plazo.\n' +
       sinPunto(s.entrega || 'El plazo de entrega se acuerda en la asesoría') + '. ' +
-      'Además, después de la asesoría la Abogada envía al Cliente sus documentos y un resumen de lectura rápida. ' +
+      entregables + '. ' +
       'Los plazos corren a partir de que la Abogada recibe el pago y la información y documentos completos; ' +
       'si estos se entregan con retraso, el plazo se recorre en la misma medida.');
 
@@ -103,7 +114,7 @@
       'Si el Cliente no se conecta dentro de los primeros 10 minutos sin aviso previo, la asesoría se tiene por prestada.');
 
     b.push('SEXTA. Reprogramación y reembolsos.\n' +
-      'El Cliente puede reprogramar la asesoría una sola vez, avisando con al menos 24 horas de anticipación por WhatsApp o correo electrónico. ' +
+      textoReprog +
       'Los pagos no son reembolsables, ya que desde la contratación la Abogada reserva tiempo y comienza a preparar el asunto. ' +
       'Si por causa atribuible a la Abogada no fuera posible prestar el servicio, se ofrecerá al Cliente una nueva fecha o la devolución de lo pagado.');
 
@@ -112,7 +123,7 @@
       'para prestar el servicio encargado, salvo obligación legal o autorización expresa del Cliente.');
 
     b.push('OCTAVA. Datos personales.\n' +
-      'Los datos personales del Cliente se tratan conforme al Aviso de privacidad publicado en ' + sitio + '/privacidad.html, ' +
+      'Los datos personales del Cliente se tratan conforme al Aviso de privacidad publicado en ' + urlPrivacidad + ', ' +
       'que el Cliente declara conocer.');
 
     b.push('NOVENA. Sin promesa de resultado.\n' +
@@ -126,7 +137,7 @@
       'devolverá la parte proporcional de los honorarios que corresponda a los servicios no prestados.');
 
     b.push('DÉCIMA PRIMERA. Términos aplicables y jurisdicción.\n' +
-      'En lo no previsto en esta carta se aplican los Términos de contratación publicados en ' + sitio + '/terminos.html. ' +
+      'En lo no previsto en esta carta se aplican los Términos de contratación publicados en ' + urlTerminos + '. ' +
       'Para la interpretación y cumplimiento de esta carta, las partes se someten a las leyes aplicables y a los tribunales competentes de ' +
       limpio(en.jurisdiccion || d.ciudad) + ', sin perjuicio de los derechos que la Ley Federal de Protección al Consumidor otorga al Cliente.');
 
@@ -135,7 +146,14 @@
       'La constancia de aceptación registra el folio, la fecha y hora, el nombre tecleado, el correo, el servicio, el precio, ' +
       'la versión de la carta y la huella digital SHA-256 de este texto.');
 
-    return E.normalizar(b.join('\n\n'));
+    var texto = b.join('\n\n');
+    if (en.genero === 'm') {
+      // Carta en masculino: «el Abogado»
+      texto = texto.replace(/\ba la Abogada\b/g, 'al Abogado').replace(/\bde la Abogada\b/g, 'del Abogado')
+        .replace(/\bla Abogada\b/g, 'el Abogado').replace(/\bLa Abogada\b/g, 'El Abogado')
+        .replace(/abogada con cédula/g, 'abogado con cédula');
+    }
+    return E.normalizar(texto);
   };
 
   /* Normalización usada para calcular y verificar la huella:
@@ -229,4 +247,4 @@
     function n(s) { return limpio(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
     return n(a).length > 0 && n(a) === n(b);
   };
-})();
+});

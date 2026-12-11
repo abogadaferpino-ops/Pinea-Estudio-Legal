@@ -74,6 +74,8 @@ window.PINEA_CONFIG = {
     domicilio: "Montes Apalaches #22, Paseo Colorines, Zacatecas, Zacatecas",
     jurisdiccion: "Zacatecas, Zacatecas",
     zonaHoraria: "America/Mexico_City",
+    genero: "f",                     // "f" = «la Abogada» · "m" = «el Abogado» en la carta
+    reprogramacion: { veces: 1, horas: 24 }, // veces: 0 = no se reprograma
     // Lo que NO incluye ningún servicio (cada servicio puede agregar los suyos en "noIncluye")
     noIncluyeGeneral: [
       "Gastos de terceros: derechos, aranceles, honorarios notariales o cuotas de registro.",
@@ -83,7 +85,9 @@ window.PINEA_CONFIG = {
 
   /* ---------- 7. Secciones que puedes encender o apagar ---------- */
   secciones: {
-    testimonios: true   // false = oculta la sección de testimonios
+    testimonios: true,  // false = oculta la sección de testimonios
+    franjaCrear: true,  // franja «¿Eres abogado? Crea tu propia página…» (solo para la página de ejemplo)
+    terminosAMano: true // true = términos.html usa el texto escrito a mano; false = se llenan con tus servicios
   },
 
   testimonios: [
@@ -100,6 +104,9 @@ window.PINEA_CONFIG = {
     { id: "corporativo",nombre: "Corporativo y contratos",       intro: "Para que tu negocio y tus acuerdos queden por escrito y bien hechos." },
     { id: "marcas",     nombre: "Marcas y datos personales",     intro: "Para proteger tu nombre comercial y la información de tus clientes." }
   ],
+
+  /* Servicio de los botones «Agenda tu asesoría» (id de un servicio de compra) */
+  servicioPrincipal: "asesoria",
 
   /* ---------- 9. Servicios ----------
      tipo: "compra"     → se paga en línea (contratar.html)

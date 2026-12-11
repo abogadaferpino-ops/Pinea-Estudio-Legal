@@ -1,5 +1,5 @@
 /* Flujo de compra: resumen → datos → factura → carta de encargo → aceptación → tarjeta (Stripe) o SPEI. */
-(function () {
+window.PineaConfigLista.then(function () {
   'use strict';
   var P = window.Pinea, C = P.config, $ = P.$;
 
@@ -7,7 +7,7 @@
   var s = P.servicio(id);
 
   if (!s) { $('#sin-servicio').classList.remove('oculto'); return; }
-  if (s.tipo !== 'compra') { location.replace('cotizar.html?servicio=' + encodeURIComponent(s.id)); return; }
+  if (s.tipo !== 'compra') { location.replace(P.enlace('cotizar.html?servicio=' + encodeURIComponent(s.id))); return; }
 
   document.title = 'Contratar ' + s.nombre + ' · ' + C.despacho.nombre;
   $('#flujo').classList.remove('oculto');
@@ -28,6 +28,8 @@
   $('#r-recibes').textContent = s.recibes;
   $('#r-entrega').textContent = s.entrega || '';
   if (C.integraciones.stripeModoPrueba) $('#aviso-prueba').classList.remove('oculto');
+  // Sin datos bancarios configurados (spei.activo: false) no se ofrece transferencia
+  if (C.spei && C.spei.activo === false) $('#m-spei').closest('.metodo').classList.add('oculto');
 
   /* ---------- Trabajadores y precio ---------- */
   var inputN = $('#trabajadores');
@@ -174,7 +176,7 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var a = actual();
-    if (!a) { location.href = 'cotizar.html?servicio=' + encodeURIComponent(s.id) + '&trabajadores=' + encodeURIComponent(inputN.value); return; }
+    if (!a) { P.ir('cotizar.html?servicio=' + encodeURIComponent(s.id) + '&trabajadores=' + encodeURIComponent(inputN.value)); return; }
     revisarFirma();
     if (!P.validar(form)) { estado.textContent = 'Revisa los campos marcados.'; return; }
     if (!cartaLeida || !chkCarta.checked) { estadoBoton(); return; }
@@ -216,7 +218,7 @@
       if (datos.metodo_pago === 'Tarjeta') {
         if (P.pendiente(a.stripe)) {
           // Modo demostración: aún no hay liga de Stripe configurada
-          location.href = 'gracias.html?servicio=' + encodeURIComponent(s.id) + '&demo=1';
+          P.ir('gracias.html?servicio=' + encodeURIComponent(s.id) + '&demo=1');
           return;
         }
         var url = a.stripe + (a.stripe.indexOf('?') > -1 ? '&' : '?') +
@@ -260,4 +262,4 @@
     panel.focus();
     panel.scrollIntoView({ block: 'start' });
   }
-})();
+});
