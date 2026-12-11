@@ -648,35 +648,6 @@ a.contacto-item:hover { border-color: var(--acento); }
 .liga-encargo { color: inherit; opacity: .85; }
 .liga-encargo:hover { opacity: 1; }
 
-/* ---------- Encargo · Crea tu página con IA ---------- */
-.importar-ia { display: grid; gap: 16px; margin: 8px 0 28px; padding: 24px; border-radius: 20px; background: var(--blanco, #fff); border: 1.5px solid var(--acento); box-shadow: 0 10px 30px color-mix(in srgb, var(--acento) 14%, transparent); }
-.importar-ia h2 { font-size: clamp(1.25rem, 3.4vw, 1.6rem); margin: 0; max-width: 34em; }
-.importar-ia .eyebrow { margin: 0; }
-.importar-grid { display: grid; gap: 16px; }
-@media (min-width: 900px) { .importar-grid { grid-template-columns: 1fr 2fr 1fr; align-items: start; } }
-.importar-ia .campo { gap: 6px; }
-.importar-ia input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.importar-ia .btn-subir { justify-self: start; }
-.importar-ia input[type="file"]:focus-visible + .ayuda, .importar-ia .btn-subir:focus-within { outline: 2px solid var(--acento); }
-.ia-progreso { padding: 16px; border-radius: 14px; background: color-mix(in srgb, var(--suave) 55%, transparent); }
-.ia-armando { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 0 0 10px; }
-.ia-giro { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--acento) 25%, transparent); border-top-color: var(--acento); animation: ia-giro .8s linear infinite; }
-@keyframes ia-giro { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .ia-giro { animation-duration: 3s; } }
-.ia-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .92rem; }
-.ia-pasos li { color: var(--texto-suave); padding-left: 26px; position: relative; }
-.ia-pasos li::before { content: ''; position: absolute; left: 4px; top: .45em; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; }
-.ia-pasos li.actual { color: var(--oscuro); font-weight: 600; }
-.ia-pasos li.actual::before { background: var(--acento); border-color: var(--acento); animation: ia-latido 1.2s ease-in-out infinite; }
-.ia-pasos li.hecho { color: var(--oscuro); }
-.ia-pasos li.hecho::before { content: '✓'; border: 0; width: auto; height: auto; top: 0; left: 2px; color: var(--acento); font-weight: 700; }
-@keyframes ia-latido { 50% { opacity: .35; } }
-.ia-colores p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.ia-muestra { display: inline-block; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--linea); vertical-align: middle; }
-.ia-pendientes { margin: 0 0 24px; padding: 20px 22px; border-radius: 16px; background: color-mix(in srgb, #f5b342 14%, var(--fondo)); border: 1.5px solid color-mix(in srgb, #c98a14 45%, transparent); }
-.ia-pendientes h2 { font-size: 1.15rem; margin: 0; }
-.ia-pendientes-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.ia-pendientes p { margin: 8px 0; }
-.ia-pendientes ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
-.marca-ia { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #fff3d6; color: #7a4f00; border: 1px solid #e8c36a; font: 600 .7rem/1.4 var(--font-texto); letter-spacing: .02em; vertical-align: middle; white-space: nowrap; }
-.con-ia { border-color: #e0b44f !important; background: #fffbf0 !important; }
+/* ---------- Encargo · Llenar con un ejemplo ---------- */
+.llenar-ejemplo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 4px 0 28px; }
+.llenar-ejemplo .ayuda { flex: 1 1 260px; }

@@ -958,23 +958,65 @@ window.PineaConfigLista.then(function () {
     if (n.ec || n.ej) location.reload();
   });
 
-  /* ---------- Puente para «Crea tu página con IA» (importar-ia.js) ---------- */
-  window.EncargoCrear = {
-    estado: function () { return est; },
-    nuevoServicio: nuevoServicio,
-    preguntasDef: preguntasDef,
-    comprimir: comprimir,
-    opLogo: IMGS.logo,
-    color: { mezcla: mezcla, contraste: contraste, valido: colorValido, paleta: paleta },
-    // Vuelve a pintar el formulario con el estado actual y actualiza la vista previa
-    refrescar: function (irPaso) {
-      llenar(); Object.keys(IMGS).forEach(renderImagen);
-      if (irPaso) irA(irPaso, true);
-      else if (paso === 3) renderSecciones(); else if (paso === 4) renderServicios();
-      cambio();
-    },
-    guardar: guardar
-  };
+  /* ---------- Llenar con un ejemplo (abogada ficticia, sin IA) ---------- */
+  function ejemplo() {
+    var e = inicial();
+    e.genero = 'f';
+    e.nombre = 'Lic. Daniela Ortiz';
+    e.despacho = 'Ortiz Abogados';
+    e.cedula = '12345678';
+    e.ciudad = 'Querétaro';
+    e.whatsapp = '4421234567';
+    e.correo = 'daniela.ortiz@example.com';
+    e.horario = 'Lunes a viernes, 9:00 a 18:00';
+    e.estilo = 'clasico'; e.tipografia = 'clasica'; e.botones = 'redondos'; e.vistaServicios = 'tarjetas';
+    e.colores = copia((PALETAS[1] || PALETAS[0])[1]);
+    e.hero.etiqueta = 'Abogada laboral y corporativa en Querétaro';
+    e.hero.titulo = 'Tu negocio en regla, con precios claros.';
+    e.hero.texto = 'Contratos, asesorías y defensa laboral para pequeños negocios. Eliges tu servicio, pagas en línea y recibes todo por escrito.';
+    e.sobreTexto = 'Soy abogada con más de 10 años de experiencia ayudando a dueños de pequeños negocios en Querétaro. Te explico tu situación en palabras sencillas y te digo desde el principio cuánto cuesta.';
+    e.servicios = [
+      nuevoServicio({
+        nombre: 'Asesoría legal por videollamada',
+        descripcion: 'Revisamos tu caso en 45 minutos y resolvemos tus dudas.',
+        recibe: 'Un resumen por escrito con tus opciones y siguientes pasos.',
+        tipoPrecio: 'fijo', precio: '750'
+      }),
+      nuevoServicio({
+        nombre: 'Contratos individuales de trabajo',
+        descripcion: 'Redacto los contratos de tu equipo, personalizados por puesto.',
+        recibe: 'Contratos listos para firmar y una sesión para explicártelos. Entrega en 5 días hábiles.',
+        tipoPrecio: 'rangos',
+        rangos: [
+          { min: '1', max: '5', precio: '2900', stripe: '' },
+          { min: '6', max: '15', precio: '5800', stripe: '' },
+          { min: '16', max: '30', precio: '9500', stripe: '' }
+        ]
+      }),
+      nuevoServicio({
+        nombre: 'Defensa en juicio laboral',
+        descripcion: 'Te represento ante el Tribunal Laboral. Primero revisamos tu caso y te mando una propuesta por escrito.',
+        recibe: 'Propuesta por escrito con alcance, plazos y honorarios antes de empezar.',
+        tipoPrecio: 'cotizacion', precioDesde: ''
+      })
+    ];
+    e.preguntas = [
+      { p: '¿Los precios incluyen IVA?', r: 'Sí. Todos los precios que ves ya incluyen IVA.' },
+      { p: '¿Me atiendes a distancia?', r: 'Sí. Las asesorías son por videollamada y los documentos se firman en línea o en mi oficina, como prefieras.' },
+      { p: '¿Qué pasa después de pagar?', r: 'Recibes tu carta de encargo y te escribo por WhatsApp para agendar.' }
+    ];
+    e.domicilio = 'Av. Constituyentes 100, Col. Centro, Querétaro, Qro., C.P. 76000';
+    e.jurisdiccion = 'Querétaro, Querétaro';
+    return migrar(e);
+  }
+  $('#btn-ejemplo').addEventListener('click', function () {
+    // Solo pregunta si ya escribieron sus propios datos (el formulario nuevo trae un servicio de muestra)
+    var lleno = est && (limpio(est.nombre) || limpio(est.cedula) || limpio(est.whatsapp) || limpio(est.correo) || limpio(est.domicilio) || est.servicios.length > 1);
+    if (lleno && !window.confirm('¿Reemplazar lo que ya llenaste con el ejemplo?')) return;
+    est = ejemplo(); fallos = {};
+    llenar(); Object.keys(IMGS).forEach(renderImagen);
+    irA(1); cambio();
+  });
 
   /* ---------- Arranque ---------- */
   var hp = CFG.partesHash(location.hash);
@@ -988,6 +1030,5 @@ window.PineaConfigLista.then(function () {
     Object.keys(IMGS).forEach(revisarUrl);
     irA(1, true);
     actualizarVista();
-    document.dispatchEvent(new Event('encargo:listo'));
   });
 });
