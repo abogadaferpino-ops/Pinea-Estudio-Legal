@@ -207,6 +207,12 @@ y abre `http://localhost:8000`.
 
 ---
 
+### Si los cambios no se ven en un celular
+
+Las páginas cargan sus archivos con un número de versión (`styles.css?v=20261211`). Si cambias algo en `assets/`, `config.js` o `encargo.js` y alguien sigue viendo la versión vieja, cambia ese número en todos los `.html` (por ejemplo, a la fecha del día) para obligar a los navegadores a descargar lo nuevo.
+
+---
+
 ## Tipografías y licencias
 
 - **Títulos:** Playfair Display (Google Fonts, licencia OFL).
