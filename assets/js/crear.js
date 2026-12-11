@@ -136,7 +136,7 @@ window.PineaConfigLista.then(function () {
 
   /* ---------- Estado ---------- */
   function nuevoServicio(o) {
-    var s = { uid: uid(), nombre: '', descripcion: '', recibe: '', tipoPrecio: 'fijo', precio: '', precioDesde: '', stripe: '',
+    var s = { uid: uid(), nombre: '', categoria: '', descripcion: '', recibe: '', tipoPrecio: 'fijo', precio: '', precioDesde: '', stripe: '', unidad: '',
       rangos: [{ min: '1', max: '5', precio: '', stripe: '' }] };
     Object.keys(o || {}).forEach(function (k) { s[k] = o[k]; });
     return s;
@@ -213,7 +213,9 @@ window.PineaConfigLista.then(function () {
       e.sobreTexto = (cfg.sobre.parrafos || []).join('\n\n');
     }
     e.servicios = (cfg.servicios || []).map(function (s) {
+      var cat = (cfg.categorias || []).filter(function (c) { return c.id === s.categoria; })[0];
       return nuevoServicio({ nombre: s.nombre || '', descripcion: s.hacemos || '', recibe: s.recibes || '',
+        categoria: cat && (cfg.categorias || []).length > 1 ? cat.nombre : '', unidad: s.etiquetaUnidad && s.etiquetaUnidad !== 'trabajadores' ? s.etiquetaUnidad : '',
         tipoPrecio: s.tipo === 'cotizacion' ? 'cotizacion' : (s.rangos ? 'rangos' : 'fijo'),
         precio: s.precio ? String(s.precio) : '', precioDesde: s.precioDesde ? String(s.precioDesde) : '', stripe: pend(s.stripe),
         rangos: s.rangos ? s.rangos.map(function (r) { return { min: String(r.min), max: String(r.max), precio: String(r.precio), stripe: pend(r.stripe) }; })
@@ -261,16 +263,21 @@ window.PineaConfigLista.then(function () {
     var w = digitos(est.whatsapp); if (w.length === 10) w = '52' + w;
     var titulo = est.genero === 'm' ? 'Abogado' : 'Abogada';
     var sg = sugerido();
-    var ids = {};
+    var ids = {}, cats = [], catIds = {};
+    function categoriaDe(nombreCat) {
+      var n = limpio(nombreCat) || 'Servicios', id = slug(n);
+      if (!catIds[id]) { catIds[id] = true; cats.push({ id: id, nombre: n, intro: '' }); }
+      return id;
+    }
     var servicios = est.servicios.map(function (s) {
       var base = slug(s.nombre), id = base, n = 2;
       while (ids[id]) id = base + '-' + (n++);
       ids[id] = true;
-      var o = { id: id, tipo: s.tipoPrecio === 'cotizacion' ? 'cotizacion' : 'compra', categoria: 'servicios',
+      var o = { id: id, tipo: s.tipoPrecio === 'cotizacion' ? 'cotizacion' : 'compra', categoria: categoriaDe(s.categoria),
         nombre: limpio(s.nombre) || 'Servicio', hacemos: limpio(s.descripcion), recibes: limpio(s.recibe) };
       if (s.tipoPrecio === 'fijo') { o.precio = entero(s.precio) || 0; o.stripe = limpio(s.stripe) || 'PENDIENTE'; }
       if (s.tipoPrecio === 'rangos') {
-        o.etiquetaUnidad = 'trabajadores';
+        o.etiquetaUnidad = limpio(s.unidad) || 'trabajadores';
         o.rangos = s.rangos.map(function (r) {
           return { min: entero(r.min, true) || 0, max: entero(r.max, true) || 0, precio: entero(r.precio) || 0, stripe: limpio(r.stripe) || 'PENDIENTE' };
         });
@@ -311,7 +318,7 @@ window.PineaConfigLista.then(function () {
         jurisdiccion: limpio(est.jurisdiccion) || ciudad, zonaHoraria: 'America/Mexico_City',
         reprogramacion: { veces: parseInt(est.reprogVeces, 10) || 0, horas: entero(est.reprogHoras) || 24 },
         entregables: limpio(est.entregables) || ENTREGABLES },
-      categorias: [{ id: 'servicios', nombre: 'Servicios', intro: '' }],
+      categorias: cats.length ? cats : [{ id: 'servicios', nombre: 'Servicios', intro: '' }],
       servicios: servicios
     };
   }
@@ -685,10 +692,12 @@ window.PineaConfigLista.then(function () {
   /* ---------- Paso 4: servicios ---------- */
   function htmlServicio(s, i) {
     var b = 's-' + s.uid, d = 'data-s="' + s.uid + '"';
-    var tipos = [['fijo', 'Precio fijo'], ['rangos', 'Por rangos de trabajadores'], ['cotizacion', 'Por cotización']];
+    var tipos = [['fijo', 'Precio fijo'], ['rangos', 'Por rangos (trabajadores, empleados…)'], ['cotizacion', 'Por cotización']];
+    var unidad = limpio(s.unidad) || 'trabajadores';
     var html = '<article class="servicio-editor" aria-labelledby="' + b + '-t"><header><h3 id="' + b + '-t">Servicio ' + (i + 1) + '</h3>' +
       (est.servicios.length > 1 ? '<button type="button" class="btn-texto" data-quitar="' + s.uid + '">Quitar<span class="sr-only"> servicio ' + (i + 1) + '</span></button>' : '') + '</header>' +
       campo(b + '-nombre', 'Nombre del servicio', s.nombre, d + ' data-k="nombre"', 'placeholder="Ej. Contrato de arrendamiento"') +
+      campo(b + '-categoria', 'Categoría <span class="ayuda">(opcional: agrupa tus servicios en pestañas)</span>', s.categoria || '', d + ' data-k="categoria"', 'maxlength="40" placeholder="Ej. Laboral"') +
       area(b + '-descripcion', 'Qué haces (descripción)', s.descripcion, d + ' data-k="descripcion"', 'Ej. Redactamos tu contrato y lo revisamos contigo.') +
       area(b + '-recibe', 'Qué recibe tu cliente', s.recibe, d + ' data-k="recibe"', 'Ej. Contrato listo para firmar y un resumen por escrito.') +
       '<div class="campo"><span class="etiqueta" id="' + b + '-tipo-l">Precio (con IVA incluido)</span><div class="opciones" role="radiogroup" aria-labelledby="' + b + '-tipo-l">' +
@@ -700,7 +709,8 @@ window.PineaConfigLista.then(function () {
     } else if (s.tipoPrecio === 'cotizacion') {
       html += campo(b + '-desde', 'Desde (opcional)', s.precioDesde, d + ' data-k="precioDesde"', 'inputmode="numeric" placeholder="Ej. 1500"');
     } else {
-      html += '<div class="rangos"><span class="etiqueta">Rangos por número de trabajadores</span>' + s.rangos.map(function (r, j) {
+      html += '<div class="rangos">' + campo(b + '-unidad', '¿Qué se cuenta en los rangos?', s.unidad || '', d + ' data-k="unidad"', 'maxlength="30" placeholder="trabajadores"') +
+        '<span class="etiqueta">Rangos por número de ' + P.esc(unidad) + '</span>' + s.rangos.map(function (r, j) {
         var rb = 'r-' + s.uid + '-' + j, dr = d + ' data-r="' + j + '"';
         return '<div class="rango-fila">' +
           '<div class="campo"><label class="etiqueta" for="' + rb + '-min">De</label><input id="' + rb + '-min" type="text" inputmode="numeric" value="' + P.esc(r.min) + '" ' + dr + ' data-k="min" aria-describedby="' + rb + '-min-error"></div>' +
@@ -712,7 +722,7 @@ window.PineaConfigLista.then(function () {
       }).join('') +
         '<button type="button" class="btn-texto neutro" id="' + b + '-mas-rango" data-mas-rango="' + s.uid + '" style="justify-self:start">+ Agregar rango</button>' +
         '<span class="error" id="' + b + '-mas-rango-error"></span>' +
-        '<span class="ayuda">Si el cliente tiene más trabajadores que el último rango, se le ofrece pedir cotización.</span></div>';
+        '<span class="ayuda">Si el cliente tiene más ' + P.esc(unidad) + ' que el último rango, se le ofrece pedir cotización.</span></div>';
     }
     return html + '</article>';
   }
@@ -948,6 +958,24 @@ window.PineaConfigLista.then(function () {
     if (n.ec || n.ej) location.reload();
   });
 
+  /* ---------- Puente para «Crea tu página con IA» (importar-ia.js) ---------- */
+  window.EncargoCrear = {
+    estado: function () { return est; },
+    nuevoServicio: nuevoServicio,
+    preguntasDef: preguntasDef,
+    comprimir: comprimir,
+    opLogo: IMGS.logo,
+    color: { mezcla: mezcla, contraste: contraste, valido: colorValido, paleta: paleta },
+    // Vuelve a pintar el formulario con el estado actual y actualiza la vista previa
+    refrescar: function (irPaso) {
+      llenar(); Object.keys(IMGS).forEach(renderImagen);
+      if (irPaso) irA(irPaso, true);
+      else if (paso === 3) renderSecciones(); else if (paso === 4) renderServicios();
+      cambio();
+    },
+    guardar: guardar
+  };
+
   /* ---------- Arranque ---------- */
   var hp = CFG.partesHash(location.hash);
   var editar = hp.ec ? ['c', hp.ec] : (hp.ej ? ['j', hp.ej] : null);
@@ -960,5 +988,6 @@ window.PineaConfigLista.then(function () {
     Object.keys(IMGS).forEach(revisarUrl);
     irA(1, true);
     actualizarVista();
+    document.dispatchEvent(new Event('encargo:listo'));
   });
 });

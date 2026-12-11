@@ -194,6 +194,25 @@ Al terminar obtienes:
 
 ---
 
+## Cómo usa IA Encargo
+
+En `/encargo/crear`, el recuadro **«Crea tu página con IA»** arma un borrador de la página a partir de lo que el abogado ya tiene.
+
+1. **El abogado sube un PDF o pega texto** (su lista de precios, su presentación, un mensaje de WhatsApp). Si quiere, también sube su logo (PNG o JPG).
+2. **El PDF se lee en su navegador** con pdf.js (cargado desde cdnjs). El archivo no se sube a ningún lado: solo se envía el **texto**, máximo 15,000 caracteres. Los PDF escaneados (fotos) no traen texto; en ese caso se pide pegarlo.
+3. **`/api/importar`** (función de Vercel, `api/importar.js`) manda ese texto a la API de Anthropic con el modelo `claude-sonnet-5-5` (`max_tokens` 3000, esfuerzo bajo, tiempo máximo 60 s en `vercel.json`). Le pide **solo JSON** con un esquema fijo: perfil, servicios (descripción, qué incluye y qué no, entregables, plazo, tipo de precio fijo / por rangos / cotización, unidad de los rangos, IVA), categorías, 5 preguntas frecuentes y los datos que faltan. Reglas del modelo: derecho mexicano, precios copiados exactamente, «a partir de» o «depende del caso» = cotización, sin citar artículos ni tesis, sin prometer resultados. La función revisa y limpia el JSON antes de devolverlo; si viene mal, responde un error claro. Si el modelo principal declina, la API usa su modelo de respaldo (`fallbacks: "default"`).
+4. **El formulario se llena solo** y cada campo generado lleva la etiqueta **«IA · revísalo»**, que desaparece cuando el abogado lo edita. Arriba aparece la lista de **pendientes** (cédula, precios que faltan, precios «más IVA» que hay que convertir a precio final, etc.).
+5. **Colores del logo**: se sacan en el navegador (canvas) los 2–3 colores principales y se proponen como colores de la página; se cambian en el paso 2.
+6. **Si algo falla** (sin conexión, error de la API o más de 60 segundos), aparece «No pudimos leer tu documento; puedes llenar tu página a mano» y el formulario queda igual.
+
+El botón **«Probar con un ejemplo»** carga un texto con 4 servicios (precio fijo, rangos por trabajadores, «a partir de» y «depende del caso»).
+
+**La llave de la API** va en Vercel → tu proyecto → **Settings → Environment Variables** con el nombre `ANTHROPIC_API_KEY`, y luego **Redeploy**. Nunca la escribas en el código ni en el repositorio. Sin la llave, la función responde «La función de IA todavía no está configurada» y el formulario manual sigue funcionando.
+
+**Costo y abuso.** Cada uso gasta crédito de tu cuenta de Anthropic (unos centavos de dólar por documento). La función solo acepta peticiones desde tu propio sitio y limita los intentos seguidos por persona. Pon un límite mensual de gasto en la consola de Anthropic.
+
+---
+
 ## Crear las Stripe Payment Links (con redirección a `gracias`)
 
 > Esta sección es para el **sitio de Pinea** (`config.js`). En **Encargo** la redirección de cada Payment Link es siempre `https://pinea-estudio-legal.vercel.app/encargo/gracias`.

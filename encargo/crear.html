@@ -9,11 +9,12 @@
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/assets/css/styles.css?v=20261212a">
+  <link rel="stylesheet" href="/assets/css/styles.css?v=20261212b">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=DM+Serif+Display&family=Libre+Baskerville&family=Sora:wght@600&family=Lora:wght@600&family=Playfair+Display:wght@500&display=swap">
-  <script src="/assets/js/configuracion.js?v=20261212a" defer></script>
-  <script src="/assets/js/app.js?v=20261212a" defer></script>
-  <script src="/assets/js/crear.js?v=20261212a" defer></script>
+  <script src="/assets/js/configuracion.js?v=20261212b" defer></script>
+  <script src="/assets/js/app.js?v=20261212b" defer></script>
+  <script src="/assets/js/crear.js?v=20261212b" defer></script>
+  <script src="/assets/js/importar-ia.js?v=20261212b" defer></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -24,6 +25,41 @@
       <p class="eyebrow">Encargo · Para abogados independientes</p>
       <h1>Crea tu página de contratación.</h1>
       <p class="intro">Tus clientes eligen, pagan, agendan y aceptan tu carta de encargo desde el celular. Elige tu estilo, colores e imágenes, escribe tu presentación y te damos una liga que ya funciona. Mira cómo queda en la vista previa mientras llenas.</p>
+
+      <!-- ===================== CREA TU PÁGINA CON IA ===================== -->
+      <section class="importar-ia" id="importar-ia" aria-labelledby="t-importar" aria-busy="false">
+        <p class="eyebrow">Nuevo · Crea tu página con IA</p>
+        <h2 id="t-importar">¿Ya tienes tu lista de precios o tu presentación de servicios? Súbela y armamos tu página por ti.</h2>
+        <div class="importar-grid">
+          <div class="campo">
+            <label for="imp-pdf">Tu documento en PDF</label>
+            <label class="btn btn-borde btn-chico btn-subir" for="imp-pdf">Elegir PDF</label>
+            <input id="imp-pdf" type="file" accept="application/pdf,.pdf">
+            <span class="ayuda" id="imp-pdf-nombre"></span>
+          </div>
+          <div class="campo importar-texto">
+            <label for="imp-texto">O pega el texto</label>
+            <textarea id="imp-texto" rows="5" maxlength="30000" placeholder="Tu presentación, tu lista de precios, el mensaje de WhatsApp que mandas cuando te preguntan «¿cuánto cobras?»…"></textarea>
+          </div>
+          <div class="campo">
+            <label for="imp-logo">Tu logo <span class="ayuda">(opcional, PNG o JPG)</span></label>
+            <label class="btn btn-borde btn-chico btn-subir" for="imp-logo">Elegir logo</label>
+            <input id="imp-logo" type="file" accept="image/png,image/jpeg">
+            <span class="ayuda">Tomamos sus colores para tu página.</span>
+          </div>
+        </div>
+        <div class="botones">
+          <button type="button" class="btn btn-primario" id="btn-ia">Armar mi página con IA</button>
+          <button type="button" class="btn btn-borde" id="btn-ejemplo">Probar con un ejemplo</button>
+        </div>
+        <p class="ayuda" id="imp-nota" aria-live="polite"></p>
+        <div id="ia-progreso" class="ia-progreso" role="status" aria-live="polite" hidden></div>
+        <div id="ia-error" class="aviso aviso-alerta" role="alert" hidden></div>
+        <div id="ia-colores" class="ia-colores" hidden></div>
+        <p class="ayuda" style="margin:0">El texto se envía a Claude, la IA de Anthropic, solo para armar tu borrador; tu PDF no sale de tu navegador. Es un punto de partida: revisa cada dato antes de publicar. ¿Prefieres hacerlo tú? Llena los pasos de abajo.</p>
+      </section>
+
+      <div id="ia-pendientes" class="ia-pendientes" hidden></div>
 
       <div class="crear-grid">
         <!-- ===================== FORMULARIO ===================== -->

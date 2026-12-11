@@ -1,31 +1,80 @@
 {
   "cleanUrls": true,
+  "functions": {
+    "api/importar.js": {
+      "maxDuration": 60
+    }
+  },
   "redirects": [
-    { "source": "/crear", "destination": "/encargo/crear", "permanent": true },
-    { "source": "/crear.html", "destination": "/encargo/crear", "permanent": true },
-    { "source": "/verificar", "destination": "/encargo/verificar", "permanent": true },
-    { "source": "/verificar.html", "destination": "/encargo/verificar", "permanent": true },
-    { "source": "/encargo.js", "destination": "/assets/js/encargo.js", "permanent": true }
+    {
+      "source": "/crear",
+      "destination": "/encargo/crear",
+      "permanent": true
+    },
+    {
+      "source": "/crear.html",
+      "destination": "/encargo/crear",
+      "permanent": true
+    },
+    {
+      "source": "/verificar",
+      "destination": "/encargo/verificar",
+      "permanent": true
+    },
+    {
+      "source": "/verificar.html",
+      "destination": "/encargo/verificar",
+      "permanent": true
+    },
+    {
+      "source": "/encargo.js",
+      "destination": "/assets/js/encargo.js",
+      "permanent": true
+    }
   ],
   "headers": [
     {
       "source": "/assets/img/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
     },
     {
       "source": "/(.*)\\.(js|css)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/((?!assets/).*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
       ]
     }
   ]
