@@ -68,10 +68,10 @@ window.PINEA_CONFIG = {
      Se muestra antes de pagar y el cliente la acepta con su nombre.
      Cada vez que cambies el texto de encargo.js, sube la "version".   */
   encargo: {
-    revisado: false,                 // false = la carta muestra "BORRADOR – revisar por la abogada"
+    revisado: true,                  // false = la carta muestra "BORRADOR – revisar por la abogada"
     version: "1.0 (diciembre 2026)",
-    nombreLegal: "Fernanda Pino",    // nombre completo como aparece en tu cédula
-    domicilio: "[DOMICILIO – PENDIENTE]",
+    nombreLegal: "María Fernanda Pino Izaguirre",    // nombre completo como aparece en tu cédula
+    domicilio: "Montes Apalaches #22, Paseo Colorines, Zacatecas, Zacatecas",
     jurisdiccion: "Zacatecas, Zacatecas",
     zonaHoraria: "America/Mexico_City",
     // Lo que NO incluye ningún servicio (cada servicio puede agregar los suyos en "noIncluye")
