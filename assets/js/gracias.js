@@ -3,12 +3,13 @@ window.PineaConfigLista.then(function () {
   'use strict';
   var P = window.Pinea, C = P.config, $ = P.$;
 
-  var s = P.servicio(P.param('servicio'));
+  /* Carta de encargo aceptada (en esta pestaña, o guardada antes de ir a Stripe) */
+  var g = window.PineaEncargo && window.PineaEncargo.leer();
+  // Stripe regresa a /encargo/gracias sin ?servicio: se toma de la constancia guardada.
+  var s = P.servicio(P.param('servicio') || (g && g.constancia && g.constancia.servicioId));
   if (s) $('#g-servicio').textContent = s.nombre;
   if (P.param('demo')) $('#aviso-demo').classList.remove('oculto');
 
-  /* Carta de encargo aceptada en esta pestaña */
-  var g = window.PineaEncargo && window.PineaEncargo.leer();
   if (g && g.constancia && (!s || g.constancia.servicioId === s.id)) {
     $('#g-folio').textContent = g.constancia.folio;
     $('#bloque-carta').classList.remove('oculto');

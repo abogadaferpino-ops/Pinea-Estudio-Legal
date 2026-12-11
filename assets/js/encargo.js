@@ -235,11 +235,32 @@ window.PineaConfigLista.then(function () {
     });
   };
 
+  /* Guarda la constancia aceptada. En las páginas de un despacho (/encargo/) también
+     va a localStorage junto con su configuración: al volver de Stripe a
+     /encargo/gracias la liga ya no trae el hash, y de ahí se recuperan ambas. */
+  var CFG = window.PineaConfig || {};
+  var despacho = CFG.sitio === 'despacho';
+  var SIETE_DIAS = 7 * 24 * 3600 * 1000;
   E.guardar = function (constancia, texto) {
-    try { sessionStorage.setItem(CLAVE, JSON.stringify({ constancia: constancia, texto: texto })); } catch (e) {}
+    var g = { constancia: constancia, texto: texto };
+    try { sessionStorage.setItem(CLAVE, JSON.stringify(g)); } catch (e) {}
+    if (despacho) E.guardarParaPago(constancia, texto);
+  };
+  E.guardarParaPago = function (constancia, texto) {
+    try {
+      localStorage.setItem(CFG.claves.pago, JSON.stringify({ cfg: CFG.hash, constancia: constancia, texto: texto, t: Date.now() }));
+      if (CFG.hash) localStorage.setItem(CFG.claves.cfg, CFG.hash);
+    } catch (e) {}
   };
   E.leer = function () {
-    try { return JSON.parse(sessionStorage.getItem(CLAVE)); } catch (e) { return null; }
+    var g = null;
+    try { g = JSON.parse(sessionStorage.getItem(CLAVE)); } catch (e) {}
+    if (g || !despacho) return g;
+    try {
+      var p = JSON.parse(localStorage.getItem(CFG.claves.pago));
+      if (p && p.constancia && Date.now() - (p.t || 0) < SIETE_DIAS) return { constancia: p.constancia, texto: p.texto };
+    } catch (e) {}
+    return null;
   };
 
   /* Comparar la firma con el nombre: sin acentos, mayúsculas ni espacios dobles. */

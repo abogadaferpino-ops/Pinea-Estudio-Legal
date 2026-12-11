@@ -221,6 +221,9 @@ window.PineaConfigLista.then(function () {
           P.ir('gracias.html?servicio=' + encodeURIComponent(s.id) + '&demo=1');
           return;
         }
+        // Antes de salir a Stripe: configuración del despacho + constancia en localStorage
+        // (las lee /encargo/gracias, que Stripe abre sin la liga del despacho).
+        if (P.sitio === 'despacho') E.guardarParaPago(E.leer().constancia, texto);
         var url = a.stripe + (a.stripe.indexOf('?') > -1 ? '&' : '?') +
           'prefilled_email=' + encodeURIComponent(datos.correo) +
           '&client_reference_id=' + encodeURIComponent(folio);

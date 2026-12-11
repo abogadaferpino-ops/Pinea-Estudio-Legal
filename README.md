@@ -18,31 +18,66 @@ Este sitio cierra ese hueco: el cliente ve el precio (con IVA incluido), paga, a
 
 Además, antes de pagar el cliente **lee y acepta una carta de encargo** con tus reglas (alcance, entregables, reprogramación, jurisdicción). Queda una constancia con folio, fecha y huella digital, así que el «yo no sabía que no incluía eso» deja de ser tu problema.
 
-**Cualquier abogado puede tener su propia página sin programar** con [`crear.html`](#crea-tu-despacho-en-línea-crearhtml): llena 4 pasos y obtiene una liga que ya funciona. Pinea Estudio Legal queda como página de ejemplo.
+**Cualquier abogado puede tener su propia página sin programar** con **Encargo** ([`/encargo/`](#encargo-la-herramienta-para-abogados-encargo)): llena 6 pasos y obtiene una liga que ya funciona. Pinea Estudio Legal (la raíz del sitio) queda como ejemplo.
 
 ---
 
 ## Estructura
 
+El proyecto tiene **dos sitios separados** que comparten la misma lógica:
+
+- **Sitio de Pinea** (raíz `/`): la página de clientes de Pinea Estudio Legal. Usa `config.js`.
+- **Encargo** (`/encargo/`): la herramienta para abogados y las páginas que genera para cada uno. **No usa `config.js`**: la configuración de cada abogado viaja en su liga (`#c=…`) o, al volver de Stripe, se lee de `localStorage`.
+
 ```
-├── config.js              ← EL ÚNICO ARCHIVO QUE NECESITAS EDITAR (o usa crear.html)
-├── crear.html             «Crea tu despacho en línea»: formulario en 4 pasos + vista previa
-├── encargo.js             Plantilla de la carta de encargo (texto legal)
-├── index.html             Inicio
-├── contratar.html         Flujo de compra (?servicio=id)
-├── gracias.html           Confirmación + liga para agendar (?servicio=id)
-├── cotizar.html           Solicitud de cotización (?servicio=id)
-├── carta.html             Vista imprimible / PDF de la carta aceptada
-├── verificar.html         Comprueba si un texto coincide con su huella SHA-256
-├── terminos.html          Términos de contratación (BORRADOR)
-├── privacidad.html        Aviso de privacidad integral (BORRADOR)
-├── vercel.json            Cabeceras de caché y seguridad
+├── config.js                ← configuración de Pinea (solo el sitio de la raíz)
+├── index.html               Inicio de Pinea
+├── contratar.html           Flujo de compra (?servicio=id)
+├── gracias.html             Confirmación + liga para agendar (?servicio=id)
+├── cotizar.html             Solicitud de cotización (?servicio=id)
+├── carta.html               Vista imprimible / PDF de la carta aceptada
+├── terminos.html            Términos de contratación
+├── privacidad.html          Aviso de privacidad integral
+├── encargo/
+│   ├── index.html           Portada de Encargo (herramienta)
+│   ├── crear.html           Generador: 6 pasos + vista previa
+│   ├── verificar.html       Verificador de constancias (huella SHA-256)
+│   ├── sitio.html           Página pública de cada abogado (lee #c=… de la liga)
+│   ├── contratar.html       Flujo de compra del abogado
+│   ├── gracias.html         Regreso de Stripe del abogado (lee localStorage)
+│   ├── cotizar.html · carta.html · terminos.html · privacidad.html
+├── vercel.json              Rutas sin «.html», redirecciones, caché y seguridad
 └── assets/
     ├── css/styles.css
-    ├── js/ configuracion.js  Lee la configuración de la liga (#c=…) o de config.js
-    ├── js/ (app.js, inicio.js, contratar.js, gracias.js, cotizar.js, carta.js, legal.js, crear.js)
+    ├── js/configuracion.js  Decide qué sitio es (<html data-sitio>) y carga su configuración
+    ├── js/app.js            Marca, header, footer, precios por rangos, envío a Formspree
+    ├── js/encargo.js        Carta de encargo y constancia SHA-256 (compartida por ambos sitios)
+    ├── js/ (inicio.js, pagina.js, contratar.js, gracias.js, cotizar.js, carta.js, legal.js, verificar.js, crear.js)
     └── img/ (logos, isotipo, patrón de marca, foto)
 ```
+
+Cada página dice a qué sitio pertenece con `<html data-sitio="…">`:
+
+| `data-sitio` | Páginas | Configuración | Marca |
+|---|---|---|---|
+| *(sin atributo)* → `pinea` | raíz | `config.js` | Pinea |
+| `herramienta` | `/encargo/`, `/encargo/crear`, `/encargo/verificar` | neutra | «Encargo» (pie: «Creado por Pinea Estudio Legal») |
+| `despacho` | `/encargo/sitio`, `contratar`, `gracias`, `cotizar`, `carta`, `terminos`, `privacidad` | liga `#c=…` o `localStorage` | **solo la del abogado** |
+
+### Rutas
+
+| URL | Qué es |
+|---|---|
+| `/` | Inicio de Pinea (en el pie: «¿Eres abogado? Conoce Encargo →») |
+| `/contratar?servicio=asesoria` · `/gracias` · `/cotizar` · `/carta` · `/terminos` · `/privacidad` | Flujo de Pinea |
+| `/encargo` | Portada de Encargo |
+| `/encargo/crear` | Generador |
+| `/encargo/verificar` | Verificar una constancia |
+| `/encargo/sitio#c=…` | Página de un abogado |
+| `/encargo/contratar?servicio=id#c=…` | Contratar con ese abogado |
+| `/encargo/gracias` | Regreso de Stripe de **todos** los abogados |
+
+`vercel.json` activa `cleanUrls` (las páginas funcionan sin «.html») y redirige las rutas viejas: `/crear.html` → `/encargo/crear` y `/verificar.html` → `/encargo/verificar` (las ligas de edición `#ec=…` siguen funcionando). Si alguien abre una liga vieja de abogado en la raíz (`/#c=…`), la página la manda sola a `/encargo/sitio#c=…`.
 
 ---
 
@@ -109,21 +144,21 @@ Si cambia el precio (por ejemplo, el número de trabajadores), la carta se vuelv
 
 **Constancia.** Al aceptar se genera: folio (`PIN-AAMM-XXXX`), fecha y hora con zona horaria, nombre tecleado, correo, servicio, precio, versión de la carta y la **huella SHA-256** del texto exacto aceptado. Todo llega a tu correo por Formspree (campos `carta_*`, incluido `carta_texto`) y se guarda en el navegador del cliente (sessionStorage) para que pueda descargar su carta en PDF desde `contratar.html` (transferencia) o `gracias.html` (tarjeta).
 
-**Verificar.** En `verificar.html` pegas el texto de la carta (`carta_texto` del correo o el `.txt` que descarga el cliente) y su huella, y te dice si coinciden. Si alguien cambia una sola letra, la huella ya no coincide.
+**Verificar.** En `/encargo/verificar` pegas el texto de la carta (`carta_texto` del correo o el `.txt` que descarga el cliente) y su huella, y te dice si coinciden. Si alguien cambia una sola letra, la huella ya no coincide.
 
 **Editar la carta.**
 - Datos (domicilio, nombre legal, jurisdicción, zona horaria, versión): `config.js` → `encargo`.
 - Lo que no incluye cada servicio: `noIncluye` en cada servicio y `encargo.noIncluyeGeneral`.
-- Redacción de las cláusulas: `encargo.js`. **Cada vez que cambies el texto, sube `encargo.version`.**
+- Redacción de las cláusulas: `assets/js/encargo.js`. **Cada vez que cambies el texto, sube `encargo.version`.**
 - Mientras `encargo.revisado` sea `false`, la carta muestra «BORRADOR – revisar por la abogada».
 
 > La constancia es un registro de aceptación electrónica; su valor probatorio debe valorarlo la abogada. Conserva los correos de Formspree: son tu copia del texto y de la huella.
 
 ---
 
-## Crea tu despacho en línea (`crear.html`)
+## Encargo: la herramienta para abogados (`/encargo/`)
 
-Para abogados que no programan: cada despacho arma una página con su propio estilo, colores, tipografía, imágenes, textos y secciones. Abre `tu-sitio.vercel.app/crear.html` (en la página de inicio está la franja **«¿Eres abogado? Crea tu propia página de contratación →»**).
+Para abogados que no programan: cada despacho arma una página con su propio estilo, colores, tipografía, imágenes, textos y secciones. La portada está en `tu-sitio.vercel.app/encargo` y el generador en `/encargo/crear` (en el pie de la página de Pinea está la liga **«¿Eres abogado? Conoce Encargo →»**).
 
 1. **Datos:** nombre, cédula profesional, ciudad, WhatsApp, correo, Instagram y horario.
 2. **Marca:**
@@ -141,10 +176,10 @@ Cada paso revisa los datos y, si algo falta, muestra la lista de errores con una
 
 Al terminar obtienes:
 
-- **Tu liga**, que ya funciona: `tu-sitio.vercel.app/#c=…`. Toda tu configuración va dentro de la liga (JSON comprimido en base64), así que no hay servidor ni base de datos. Si la liga no trae `#c=`, el sitio usa `config.js` (Pinea).
+- **Tu liga**, que ya funciona: `tu-sitio.vercel.app/encargo/sitio#c=…`. Toda tu configuración va dentro de la liga (JSON comprimido en base64), así que no hay servidor ni base de datos. Tu página muestra solo tu marca.
 - **«Descargar mi config.js»**, por si quieres publicar tu propio sitio: sustituye el `config.js` de esta plantilla por el tuyo y sigue la sección [Desplegar en Vercel](#desplegar-en-vercel).
 - **Tus documentos** ya llenados: carta de encargo (ejemplo), términos de contratación y aviso de privacidad.
-- La **dirección de redirección** que debes pegar en cada Payment Link de Stripe.
+- La **dirección de redirección** que debes pegar en cada Payment Link de Stripe: `https://pinea-estudio-legal.vercel.app/encargo/gracias` (la misma para todos los servicios).
 - Una liga para **editar tu página** después. Tu avance también queda guardado en ese navegador.
 
 ### Límites (léelos antes de compartir tu liga)
@@ -153,13 +188,15 @@ Al terminar obtienes:
 - **La liga de agenda es pública.** Cualquiera que la tenga puede reservar, aunque no haya pagado. Revisa en tu calendario que cada cita tenga su folio o pago.
 - **La liga es larga** porque lleva toda tu configuración: unos 2,000–4,000 caracteres sin imágenes subidas, y mucho más con ellas (cada foto subida suma entre 10,000 y 60,000). Para compartirla por mensaje, usa un acortador o pega ligas de imágenes en lugar de subirlas. Puedes acortarla con un acortador de ligas. Quien la tenga puede leer lo que pusiste en ella (es información que de todos modos es pública en tu página).
 - **Cambiar algo = nueva liga.** Si editas tu página, comparte la liga nueva; la anterior sigue mostrando los datos viejos.
-- **El regreso de Stripe** a `gracias.html` recupera tu configuración de la misma pestaña del navegador. Si el cliente paga en otro navegador o dispositivo, verá la página sin tus datos; tu cliente siempre puede escribirte por WhatsApp con su folio.
+- **El regreso de Stripe.** Antes de mandar al cliente a Stripe, tu página guarda en su navegador (`localStorage`, claves `encargo_cfg` y `encargo_pago`) tu configuración y la constancia de su carta. `/encargo/gracias` las lee de ahí, por eso la dirección de regreso es la misma para todos. Si el cliente termina de pagar en otro navegador o dispositivo, verá un aviso en lugar de tus datos; siempre puede escribirte por WhatsApp con su folio. La constancia guardada dura 7 días.
 - **No es asesoría legal sobre tus documentos.** La carta, los términos y el aviso son borradores: revísalos antes de usarlos con clientes y marca la casilla «Ya revisé» para quitar el letrero BORRADOR.
 - Los navegadores muy viejos que no pueden comprimir generan una liga sin comprimir (`#j=…`), más larga pero igual de funcional.
 
 ---
 
-## Crear las Stripe Payment Links (con redirección a `gracias.html`)
+## Crear las Stripe Payment Links (con redirección a `gracias`)
+
+> Esta sección es para el **sitio de Pinea** (`config.js`). En **Encargo** la redirección de cada Payment Link es siempre `https://pinea-estudio-legal.vercel.app/encargo/gracias`.
 
 Necesitas **una liga por servicio de precio fijo y una por cada rango** (asesoría = 1, auditoría = 3, contratos = 3 → 7 ligas).
 
@@ -168,7 +205,7 @@ Necesitas **una liga por servicio de precio fijo y una por cada rango** (asesor�
 3. Ve a **Payment Links → Nuevo** y elige ese producto.
 4. En la pestaña **Después del pago** elige **«No mostrar la página de confirmación → Redirigir a tu sitio web»** y pega:
    ```
-   https://TU-DOMINIO.vercel.app/gracias.html?servicio=auditoria-laboral
+   https://TU-DOMINIO.vercel.app/gracias?servicio=auditoria-laboral
    ```
    (cambia `auditoria-laboral` por el `id` del servicio: `asesoria`, `auditoria-laboral` o `contratos-laborales`).
 5. Crea la liga, cópiala (`https://buy.stripe.com/test_…`) y pégala en `config.js`, en el `stripe` del servicio o rango que corresponde.
@@ -216,7 +253,7 @@ y abre `http://localhost:8000`.
 
 ### Si los cambios no se ven en un celular
 
-Las páginas cargan sus archivos con un número de versión (`styles.css?v=20261211b`). Si cambias algo en `assets/`, `config.js` o `encargo.js` y alguien sigue viendo la versión vieja, cambia ese número en todos los `.html` (por ejemplo, a la fecha del día) para obligar a los navegadores a descargar lo nuevo.
+Las páginas cargan sus archivos con un número de versión (`styles.css?v=20261212a`). Si cambias algo en `assets/` o `config.js` y alguien sigue viendo la versión vieja, cambia ese número en todos los `.html` (por ejemplo, a la fecha del día) para obligar a los navegadores a descargar lo nuevo.
 
 ---
 
@@ -229,7 +266,7 @@ Las páginas cargan sus archivos con un número de versión (`styles.css?v=20261
 
 ## Pendientes antes de publicar
 
-- [ ] Revisar la carta de encargo (`encargo.js`), llenar `encargo.domicilio` y `encargo.nombreLegal`, y poner `encargo.revisado: true`.
+- [ ] Revisar la carta de encargo (`assets/js/encargo.js`), llenar `encargo.domicilio` y `encargo.nombreLegal`, y poner `encargo.revisado: true`.
 - [ ] Revisar y firmar como definitivos `terminos.html` y `privacidad.html` (hoy dicen **BORRADOR**), incluido domicilio, plazos ARCO y autoridad competente.
 - [ ] Pegar ligas de Stripe, endpoint de Formspree, liga de Google Calendar y datos SPEI.
 - [ ] Sustituir `assets/img/foto-abogada.svg` por una foto real (vertical, 4:5).

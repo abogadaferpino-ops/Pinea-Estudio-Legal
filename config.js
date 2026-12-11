@@ -86,7 +86,6 @@ window.PINEA_CONFIG = {
   /* ---------- 7. Secciones que puedes encender o apagar ---------- */
   secciones: {
     testimonios: true,  // false = oculta la sección de testimonios
-    franjaCrear: true,  // franja «¿Eres abogado? Crea tu propia página…» (solo para la página de ejemplo)
     terminosAMano: true // true = términos.html usa el texto escrito a mano; false = se llenan con tus servicios
   },
 

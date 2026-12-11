@@ -618,3 +618,32 @@ a.contacto-item:hover { border-color: var(--acento); }
 .pagina-propia .aviso-info { background: color-mix(in srgb, var(--suave) 45%, transparent); border-color: var(--linea); }
 .pagina-propia input, .pagina-propia select, .pagina-propia textarea, .pagina-propia .contador, .pagina-propia .metodo label, .pagina-propia .resumen-precio { border-color: color-mix(in srgb, var(--oscuro) 30%, transparent); }
 .pagina-propia .metodo input:checked + label { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 20%, transparent); }
+
+/* =====================================================================
+   Encargo (/encargo/): marca neutra de la herramienta
+   ===================================================================== */
+.sitio-herramienta { --patron: none; }
+.sitio-herramienta .textura::before, .sitio-herramienta .textura::after { display: none; }
+.sitio-herramienta .header { background: color-mix(in srgb, var(--fondo) 94%, transparent); }
+.sitio-herramienta h1, .sitio-herramienta h2 { letter-spacing: -.01em; }
+.marca-encargo { display: inline-flex; align-items: center; gap: 10px; font: 600 1.25rem/1 var(--font-titulos); color: var(--oscuro); letter-spacing: -.01em; }
+.marca-encargo-sello { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--oscuro); color: var(--fondo); font: 600 1rem/1 var(--font-titulos); }
+.footer .marca-encargo { color: inherit; }
+.footer .marca-encargo-sello { background: var(--fondo); color: var(--oscuro); }
+.nav-herramienta ul { gap: 20px; }
+.nav-herramienta a:not(.btn) { color: var(--oscuro); font-weight: 500; font-size: .95rem; }
+.sitio-herramienta .menu-btn { display: none; }
+.solo-escritorio { display: none; }
+@media (min-width: 720px) { .solo-escritorio { display: list-item; } }
+.encargo-portada .hero { padding-top: 64px; }
+.encargo-portada .hero h1 { max-width: 15em; }
+.encargo-portada .hero .intro { max-width: 36em; }
+.encargo-problema { display: grid; gap: 24px; }
+@media (min-width: 900px) { .encargo-problema { grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: start; } }
+.encargo-beneficios { display: grid; gap: 18px; margin-top: 32px; }
+@media (min-width: 900px) { .encargo-beneficios { grid-template-columns: repeat(3, 1fr); } }
+.encargo-beneficios .tarjeta h3 { margin-bottom: 10px; }
+.encargo-beneficios .tarjeta p { margin: 0; color: var(--texto-suave); }
+/* Liga discreta a Encargo en el pie de Pinea */
+.liga-encargo { color: inherit; opacity: .85; }
+.liga-encargo:hover { opacity: 1; }

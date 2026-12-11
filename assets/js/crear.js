@@ -1,7 +1,10 @@
-/* crear.html — «Crea tu despacho en línea»: 6 pasos, vista previa en vivo y liga final. */
+/* /encargo/crear — generador de Encargo: 6 pasos, vista previa en vivo y liga final (/encargo/sitio#c=…). */
 window.PineaConfigLista.then(function () {
   'use strict';
   var P = window.Pinea, CFG = window.PineaConfig, $ = P.$, $$ = P.$$;
+  // Dirección a la que regresa Stripe después del pago (la misma para todos los servicios y abogados)
+  var REDIRECCION = 'https://pinea-estudio-legal.vercel.app/encargo/gracias';
+  $$('[data-redireccion]').forEach(function (el) { el.textContent = REDIRECCION; });
   var CLAVE = 'pinea_crear_v1';
   var ULTIMO = 6; // último paso con datos; el 7 es «¡Listo!»
   var ENTREGABLES = 'Además, después de la asesoría la Abogada envía al Cliente sus documentos y un resumen de lectura rápida.';
@@ -896,7 +899,8 @@ window.PineaConfigLista.then(function () {
     cfgFinal = construir();
     return CFG.codificar(cfgFinal).then(function (h) {
       var dir = location.origin + location.pathname.replace(/[^\/]*$/, '');
-      var liga = dir + '#' + h;
+      // En Vercel (cleanUrls) la página se llama /encargo/sitio; en local, sitio.html
+      var liga = dir + (/\.html$/.test(location.pathname) ? 'sitio.html' : 'sitio') + '#' + h;
       $('#liga-final').value = liga;
       $('#btn-abrir-liga').href = liga;
       $('#liga-largo').textContent = 'Tu liga mide ' + largoTxt(liga.length) + ' caracteres; contiene toda tu configuración.';
@@ -908,9 +912,9 @@ window.PineaConfigLista.then(function () {
       $('#doc-terminos').href = dir + 'terminos.html#' + h;
       $('#doc-privacidad').href = dir + 'privacidad.html#' + h;
       $('#liga-editar').href = dir + 'crear.html#e' + h;
-      $('#lista-redirecciones').innerHTML = cfgFinal.servicios.filter(function (s) { return s.tipo === 'compra'; }).map(function (s) {
-        return '<li><strong>' + P.esc(s.nombre) + ':</strong> ' + P.esc(dir + 'gracias.html?servicio=' + s.id) + '</li>';
-      }).join('') || '<li>No tienes servicios con pago en línea.</li>';
+      $('#lista-redirecciones').innerHTML = cfgFinal.servicios.some(function (s) { return s.tipo === 'compra'; })
+        ? '<li><strong>' + P.esc(REDIRECCION) + '</strong> <button type="button" class="btn-texto" data-copiar="' + P.esc(REDIRECCION) + '">Copiar</button></li>'
+        : '<li>No tienes servicios con pago en línea.</li>';
     });
   }
   $('#btn-copiar-liga').addEventListener('click', function () {
@@ -923,7 +927,7 @@ window.PineaConfigLista.then(function () {
     var cfg = CFG.completar(cfgFinal || construir());
     var txt = '/* =====================================================================\n' +
       '   config.js de ' + cfg.despacho.nombre + '\n' +
-      '   Generado con crear.html el ' + new Date().toLocaleDateString('es-MX', { dateStyle: 'long' }) + '.\n' +
+      '   Generado con Encargo (/encargo/crear) el ' + new Date().toLocaleDateString('es-MX', { dateStyle: 'long' }) + '.\n' +
       '   Sustituye el config.js de la plantilla por este archivo.\n' +
       '   - Cambia despacho.sitioWeb por tu dominio.\n' +
       '   - Donde diga "PENDIENTE", pega tus ligas (Stripe, Formspree, agenda).\n' +

@@ -1,9 +1,8 @@
-/* Inicio armado a la medida (config.pagina, lo genera crear.html).
-   Si la configuración no trae «pagina» (como la de Pinea), no hace nada
-   y se queda el inicio escrito en index.html. */
+/* Inicio de la página de cada despacho (/encargo/sitio), armado con config.pagina
+   (lo genera /encargo/crear). En el sitio de Pinea no hace nada: su inicio está escrito en index.html. */
 window.PineaConfigLista.then(function () {
   'use strict';
-  var P = window.Pinea, C = P.config, G = C.pagina, esc = P.esc;
+  var P = window.Pinea, C = P.config, G = P.pagina, esc = P.esc;
   var main = P.$('#contenido');
   if (!G || !main || document.body.dataset.pagina !== 'inicio') return;
 

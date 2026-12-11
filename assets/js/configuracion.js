@@ -1,17 +1,36 @@
 /* =====================================================================
    Carga de la configuración
    ---------------------------------------------------------------------
-   1. Si la URL trae  #c=…  (JSON comprimido, base64url) usa esa
-      configuración: así funciona la liga que genera crear.html.
-      (#j=… es la misma idea sin comprimir, para navegadores viejos.)
-   2. Si no, usa config.js (Pinea queda como ejemplo).
+   Cada página dice a qué sitio pertenece con <html data-sitio="…">:
+   · "pinea"       (raíz)  → usa config.js. Si llega una liga vieja con
+                             #c=…, la manda a /encargo/.
+   · "despacho"    (/encargo/sitio, contratar, gracias…) → la configuración
+                   del abogado viene del hash #c=… (deflate-raw, base64url)
+                   o, sin hash (al volver de Stripe), de localStorage.
+   · "herramienta" (/encargo/, crear, verificar) → marca neutra «Encargo».
    Expone window.PineaConfigLista: una promesa que se cumple cuando
    window.PINEA_CONFIG ya está lista. No necesitas editar este archivo.
    ===================================================================== */
 (function () {
   'use strict';
+  var SITIO = document.documentElement.getAttribute('data-sitio') || 'pinea';
   var BASE = window.PINEA_CONFIG;
-  var CLAVE = 'pinea_cfg_hash';
+  var CLAVE_CFG = 'encargo_cfg';   // última configuración de despacho abierta
+  var CLAVE_PAGO = 'encargo_pago'; // configuración + constancia guardadas antes de ir a Stripe
+
+  /* Marca neutra de la herramienta y valores por omisión de los despachos */
+  var NEUTRO = {
+    colores: { oscuro: '#1b2530', acento: '#2f5f8f', suave: '#e4eaf1', fondo: '#f7f8fa' },
+    tipografias: {
+      titulos: "'Source Serif 4', Georgia, serif",
+      texto: "'Inter', system-ui, sans-serif",
+      googleFonts: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap'
+    },
+    noIncluyeGeneral: [
+      'Gastos de terceros: derechos, aranceles, honorarios notariales o cuotas de registro.',
+      'Servicios adicionales no descritos en esta carta, que se cotizan por separado.'
+    ]
+  };
   var enMarco = false;
   try { enMarco = window.self !== window.top; } catch (e) { enMarco = true; }
 
@@ -61,11 +80,21 @@
   }
   var h = partes(location.hash);
   var cfgHash = h.c ? 'c=' + h.c : (h.j ? 'j=' + h.j : '');
-  var pagina = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  var pagina = (location.pathname.split('/').pop() || 'index.html').toLowerCase().replace(/\.html$/, '');
+  function leerLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
-  // Al volver de Stripe (gracias.html) o al abrir carta.html, la liga ya no trae el hash: se recupera de esta pestaña.
-  if (!cfgHash && !enMarco && /^(gracias|carta)\.html$/.test(pagina)) {
-    try { cfgHash = sessionStorage.getItem(CLAVE) || ''; } catch (e) {}
+  // Sitio de Pinea: una liga vieja (/#c=…, /contratar.html?…#c=…) se abre ahora en /encargo/.
+  var redirigir = SITIO === 'pinea' && cfgHash && !enMarco;
+  if (redirigir) {
+    location.replace('/encargo/' + (pagina === 'index' ? 'sitio' : pagina) + '.html' + location.search + location.hash);
+  }
+  if (SITIO !== 'despacho') cfgHash = '';
+
+  // Despacho sin hash (al volver de Stripe, carta, o liga sin #): la última configuración guardada.
+  if (SITIO === 'despacho' && !cfgHash && !enMarco) {
+    var pago = null;
+    try { pago = JSON.parse(leerLS(CLAVE_PAGO)); } catch (e) {}
+    cfgHash = (/^(gracias|carta)$/.test(pagina) && pago && pago.cfg) || leerLS(CLAVE_CFG) || (pago && pago.cfg) || '';
   }
 
   /* ---------- Completar una configuración de liga ----------
@@ -83,51 +112,64 @@
   function neutros() {
     return {
       despacho: { nombre: '', abogada: '', firma: '', cedula: '', ciudad: '', zonas: '', sitioWeb: location.origin,
-        logo: '', logoClaro: '', isotipo: '', patron: '', foto: 'assets/img/foto-abogada.svg' },
+        logo: '', logoClaro: '', isotipo: '', patron: '', foto: '/assets/img/foto-abogada.svg' },
       contacto: { whatsapp: '', correo: '', instagram: '', horario: '' },
-      colores: BASE.colores,
-      tipografias: BASE.tipografias,
+      colores: NEUTRO.colores,
+      tipografias: NEUTRO.tipografias,
       integraciones: { formspree: 'PENDIENTE', agenda: 'PENDIENTE', stripeModoPrueba: true },
       spei: { activo: false, banco: '', titular: '', clabe: '', prefijoFolio: 'FOL' },
       secciones: { testimonios: false },
       testimonios: [],
       encargo: { revisado: false, version: '1.0', nombreLegal: '', domicilio: '[DOMICILIO]', jurisdiccion: '',
         zonaHoraria: 'America/Mexico_City', reprogramacion: { veces: 1, horas: 24 },
-        noIncluyeGeneral: BASE.encargo ? BASE.encargo.noIncluyeGeneral : [] },
+        noIncluyeGeneral: NEUTRO.noIncluyeGeneral },
       categorias: [{ id: 'servicios', nombre: 'Servicios', intro: '' }],
       servicios: []
     };
   }
 
+  if (SITIO === 'herramienta') {
+    BASE = fusionar(neutros(), { despacho: { nombre: 'Encargo', abogada: 'Encargo' } });
+  } else if (SITIO === 'despacho') {
+    BASE = fusionar(neutros(), {});
+  }
+  window.PINEA_CONFIG = BASE;
+
   window.PineaConfig = {
+    sitio: SITIO,
+    claves: { cfg: CLAVE_CFG, pago: CLAVE_PAGO },
     base: BASE,
     codificar: codificar,
     decodificar: decodificar,
     completar: function (obj) { return fusionar(neutros(), obj); },
     partesHash: partes,
     hash: '',       // "c=…" cuando la configuración viene de una liga
-    modo: 'archivo' // "archivo" (config.js) o "liga" (hash)
+    modo: 'archivo' // "archivo" (config.js o marca neutra) o "liga" (configuración de un despacho)
   };
 
   window.PineaConfigLista = (function () {
-    if (!cfgHash) return Promise.resolve(BASE);
+    if (redirigir) return new Promise(function () {}); // la página se va a /encargo/
+    if (!cfgHash) {
+      if (SITIO === 'despacho') window.PineaConfig.error = 'Esta página se abre con la liga completa del despacho. Pide a tu abogado que te la envíe de nuevo.';
+      return Promise.resolve(BASE);
+    }
     var tipo = cfgHash.charAt(0), datos = cfgHash.slice(2);
     return decodificar(tipo, datos).then(function (obj) {
       var cfg = window.PineaConfig.completar(obj);
       window.PINEA_CONFIG = cfg;
       window.PineaConfig.hash = cfgHash;
       window.PineaConfig.modo = 'liga';
-      if (!enMarco) { try { sessionStorage.setItem(CLAVE, cfgHash); } catch (e) {} }
+      if (!enMarco) { try { localStorage.setItem(CLAVE_CFG, cfgHash); } catch (e) {} }
       return cfg;
     }).catch(function (err) {
       console.error('Liga de configuración inválida:', err);
-      window.PineaConfig.error = 'Esta liga está incompleta o dañada, así que mostramos la página de ejemplo. Pide a quien te la envió que la copie de nuevo completa.';
+      window.PineaConfig.error = 'Esta liga está incompleta o dañada. Pide a quien te la envió que la copie de nuevo completa.';
       return BASE;
     });
   })();
 
   // Si cambia la configuración del hash (p. ej. en la vista previa), recarga.
-  window.addEventListener('hashchange', function () {
+  if (SITIO === 'despacho') window.addEventListener('hashchange', function () {
     var n = partes(location.hash), nuevo = n.c ? 'c=' + n.c : (n.j ? 'j=' + n.j : '');
     if (nuevo && nuevo !== window.PineaConfig.hash) location.reload();
   });

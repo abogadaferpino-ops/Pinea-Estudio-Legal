@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-sitio="despacho">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contratar · Despacho</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f7f8fa">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/assets/css/styles.css?v=20261212a">
+  <script src="/assets/js/configuracion.js?v=20261212a" defer></script>
+  <script src="/assets/js/app.js?v=20261212a" defer></script>
+  <script src="/assets/js/encargo.js?v=20261212a" defer></script>
+  <script src="/assets/js/contratar.js?v=20261212a" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header id="header" class="header"></header>
+
+  <main id="contenido" class="pagina">
+    <div class="contenedor pagina-estrecha">
+      <nav class="migas" aria-label="Ruta"><a href="index.html#servicios">← Volver a servicios</a></nav>
+
+      <ol class="progreso" aria-label="Pasos para contratar">
+        <li aria-current="step">1 · Eliges y pagas</li>
+        <li>2 · Agendas 30 min</li>
+        <li>3 · Recibes tus documentos</li>
+      </ol>
+
+      <!-- Servicio no encontrado -->
+      <div id="sin-servicio" class="oculto">
+        <h1>No encontramos ese servicio.</h1>
+        <p>Puede que la liga haya cambiado. Elige tu servicio desde el inicio o escríbenos.</p>
+        <div class="botones"><a class="btn btn-primario" href="index.html#servicios">Ver servicios</a></div>
+      </div>
+
+      <div id="flujo" class="oculto">
+        <!-- 1. Resumen -->
+        <section class="resumen textura" aria-labelledby="titulo-servicio">
+          <p class="eyebrow">Estás contratando</p>
+          <h1 id="titulo-servicio"></h1>
+          <p id="r-hacemos"></p>
+          <p><strong>Recibes:</strong> <span id="r-recibes"></span></p>
+          <p id="r-entrega" class="ayuda"></p>
+          <div class="resumen-precio" aria-live="polite">
+            <strong id="r-precio"></strong>
+            <span id="r-precio-nota">IVA incluido</span>
+          </div>
+        </section>
+
+        <!-- 2–4. Formulario -->
+        <form id="form-contratar" class="form" novalidate>
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+
+          <fieldset>
+            <legend>Tus datos</legend>
+            <div class="campo">
+              <label for="nombre">Nombre completo</label>
+              <input id="nombre" name="nombre" type="text" autocomplete="name" required data-error="Escribe tu nombre." aria-describedby="nombre-error">
+              <span class="error" id="nombre-error" aria-live="polite"></span>
+            </div>
+            <div class="dos-col">
+              <div class="campo">
+                <label for="negocio">Nombre de tu negocio</label>
+                <input id="negocio" name="negocio" type="text" autocomplete="organization" required data-error="Escribe el nombre de tu negocio." aria-describedby="negocio-error">
+                <span class="error" id="negocio-error" aria-live="polite"></span>
+              </div>
+              <div class="campo">
+                <label for="giro">Giro</label>
+                <input id="giro" name="giro" type="text" placeholder="Ej. restaurante, tienda, consultorio" required data-error="Cuéntanos a qué se dedica tu negocio." aria-describedby="giro-error">
+                <span class="error" id="giro-error" aria-live="polite"></span>
+              </div>
+            </div>
+            <div class="dos-col">
+              <div class="campo">
+                <label for="whatsapp">WhatsApp</label>
+                <input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[0-9 ]{10,14}" placeholder="10 dígitos" required data-error="Escribe un WhatsApp de 10 dígitos." aria-describedby="whatsapp-error">
+                <span class="error" id="whatsapp-error" aria-live="polite"></span>
+              </div>
+              <div class="campo">
+                <label for="correo">Correo electrónico</label>
+                <input id="correo" name="correo" type="email" autocomplete="email" required data-error="Escribe un correo válido; ahí te llegan tus documentos." aria-describedby="correo-error">
+                <span class="error" id="correo-error" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="campo oculto" id="campo-trabajadores">
+              <label for="trabajadores" id="lbl-trabajadores">Número de trabajadores</label>
+              <div class="contador">
+                <button type="button" data-paso="-1" aria-label="Uno menos">−</button>
+                <input id="trabajadores" name="trabajadores" type="number" inputmode="numeric" min="1" value="1" aria-describedby="trabajadores-ayuda">
+                <button type="button" data-paso="1" aria-label="Uno más">+</button>
+              </div>
+              <span class="ayuda" id="trabajadores-ayuda">El precio se calcula solo según tu número de trabajadores.</span>
+              <div id="aviso-cotizar" class="aviso aviso-info oculto" role="status"></div>
+            </div>
+          </fieldset>
+
+          <label class="check"><input type="checkbox" id="requiere-factura" name="requiere_factura" value="Sí" aria-controls="factura" aria-expanded="false"> Requiero factura</label>
+          <div class="factura" id="factura" hidden>
+            <div class="dos-col">
+              <div class="campo">
+                <label for="rfc">RFC</label>
+                <input id="rfc" name="rfc" type="text" autocapitalize="characters" pattern="[A-Za-zÑñ&amp;]{3,4}[0-9]{6}[A-Za-z0-9]{3}" maxlength="13" required data-error="Revisa tu RFC: 12 caracteres (persona moral) o 13 (persona física)." aria-describedby="rfc-error">
+                <span class="error" id="rfc-error" aria-live="polite"></span>
+              </div>
+              <div class="campo">
+                <label for="cp">Código postal fiscal</label>
+                <input id="cp" name="codigo_postal" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required data-error="El código postal tiene 5 dígitos." aria-describedby="cp-error">
+                <span class="error" id="cp-error" aria-live="polite"></span>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="razon">Razón social</label>
+              <input id="razon" name="razon_social" type="text" required data-error="Escribe tu nombre o razón social tal como aparece en tu Constancia de Situación Fiscal." aria-describedby="razon-error">
+              <span class="error" id="razon-error" aria-live="polite"></span>
+            </div>
+            <div class="dos-col">
+              <div class="campo">
+                <label for="regimen">Régimen fiscal</label>
+                <select id="regimen" name="regimen_fiscal" required data-error="Elige tu régimen fiscal." aria-describedby="regimen-error">
+                  <option value="">Elige una opción</option>
+                  <option>601 · General de Ley Personas Morales</option>
+                  <option>603 · Personas Morales con Fines no Lucrativos</option>
+                  <option>605 · Sueldos y Salarios</option>
+                  <option>606 · Arrendamiento</option>
+                  <option>612 · Personas Físicas con Actividades Empresariales y Profesionales</option>
+                  <option>621 · Incorporación Fiscal</option>
+                  <option>625 · Plataformas Tecnológicas</option>
+                  <option>626 · Régimen Simplificado de Confianza (RESICO)</option>
+                  <option>616 · Sin obligaciones fiscales</option>
+                </select>
+                <span class="error" id="regimen-error" aria-live="polite"></span>
+              </div>
+              <div class="campo">
+                <label for="uso">Uso de CFDI</label>
+                <select id="uso" name="uso_cfdi" required data-error="Elige el uso de CFDI." aria-describedby="uso-error">
+                  <option value="G03 · Gastos en general">G03 · Gastos en general</option>
+                  <option value="S01 · Sin efectos fiscales">S01 · Sin efectos fiscales</option>
+                  <option value="CP01 · Pagos">CP01 · Pagos</option>
+                </select>
+                <span class="error" id="uso-error" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Forma de pago</legend>
+            <div class="metodos">
+              <div class="metodo">
+                <input type="radio" name="metodo_pago" id="m-tarjeta" value="Tarjeta" checked>
+                <label for="m-tarjeta"><strong>Tarjeta de crédito o débito</strong><span>Pago seguro con Stripe. Agendas en cuanto termina el pago.</span></label>
+              </div>
+              <div class="metodo">
+                <input type="radio" name="metodo_pago" id="m-spei" value="Transferencia SPEI">
+                <label for="m-spei"><strong>Transferencia SPEI</strong><span>Te damos los datos y un folio. La liga para agendar llega al confirmar tu pago.</span></label>
+              </div>
+            </div>
+            <p class="aviso aviso-alerta oculto" id="aviso-prueba">Pagos en <strong>modo prueba</strong>: no se realizará ningún cargo real.</p>
+          </fieldset>
+
+          <fieldset id="bloque-encargo">
+            <legend>Carta de encargo</legend>
+            <p class="ayuda" id="carta-intro">Es nuestro acuerdo por escrito: qué incluye tu servicio, qué no, cuánto cuesta y cómo trabajamos. Léela hasta el final para poder continuar.</p>
+            <div class="carta-caja carta" id="carta-caja" tabindex="0" role="region" aria-label="Texto de la carta de encargo" aria-describedby="carta-intro"></div>
+            <p class="carta-progreso" id="carta-progreso" aria-live="polite">Desliza dentro del recuadro hasta el final de la carta.</p>
+            <div class="campo">
+              <label class="check"><input type="checkbox" id="acepto-carta" name="acepto_carta" value="Sí" disabled required data-error="Marca la casilla para aceptar la carta de encargo." aria-describedby="acepto-carta-error">
+                <span>He leído y acepto la carta de encargo.</span></label>
+              <span class="error" id="acepto-carta-error" aria-live="polite"></span>
+            </div>
+            <div class="campo">
+              <label for="firma">Firma: escribe tu nombre completo</label>
+              <input id="firma" name="firma" type="text" autocomplete="off" spellcheck="false" required aria-describedby="firma-ayuda firma-error" class="input-firma">
+              <span class="ayuda" id="firma-ayuda">Debe coincidir con el nombre que escribiste arriba. Equivale a tu firma de aceptación.</span>
+              <span class="error" id="firma-error" aria-live="polite"></span>
+            </div>
+          </fieldset>
+
+          <div class="campo">
+            <label class="check"><input type="checkbox" id="acepto" name="acepto_terminos" value="Sí" required data-error="Para continuar, acepta los Términos y el Aviso de privacidad." aria-describedby="acepto-error">
+              <span>Acepto los <a href="terminos.html" target="_blank">Términos de contratación</a> y el <a href="privacidad.html" target="_blank">Aviso de privacidad</a>.</span></label>
+            <span class="error" id="acepto-error" aria-live="polite"></span>
+          </div>
+
+          <button class="btn btn-primario btn-bloque" type="submit" id="btn-enviar" disabled>Continuar al pago</button>
+          <p id="faltan" class="faltan" aria-live="polite"></p>
+          <p id="estado" role="status" aria-live="polite" class="ayuda"></p>
+        </form>
+
+        <!-- 4b. Panel SPEI -->
+        <section id="panel-spei" class="panel-spei oculto" aria-labelledby="t-spei" tabindex="-1">
+          <p class="eyebrow">Transferencia SPEI</p>
+          <h2 id="t-spei">Ya casi: realiza tu transferencia.</h2>
+          <p>Usa tu folio como <strong>concepto de pago</strong>, así identificamos tu transferencia de inmediato.</p>
+          <dl class="datos-bancarios" id="datos-spei"></dl>
+          <a class="btn btn-primario btn-bloque" id="btn-comprobante" href="#" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
+          <a class="btn btn-borde btn-bloque" href="carta.html" target="_blank" rel="noopener" style="margin-top:12px">Descargar mi carta de encargo (PDF)</a>
+          <p class="aviso aviso-info" style="margin-top:18px">Cuando confirmemos tu pago te enviamos por WhatsApp y correo la liga para agendar tu asesoría de 30 minutos. Normalmente lo hacemos el mismo día hábil.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer id="footer" class="footer"></footer>
+</body>
+</html>

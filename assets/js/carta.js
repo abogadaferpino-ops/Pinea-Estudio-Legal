@@ -4,6 +4,14 @@ window.PineaConfigLista.then(function () {
   var P = window.Pinea, E = window.PineaEncargo, $ = P.$;
   var g = E.leer();
 
+  // Logo del despacho en la carta (en /encargo/carta; la de Pinea trae su logo en el HTML)
+  var lg = $('#carta-logo');
+  if (lg) {
+    var dc = P.config.despacho;
+    lg.innerHTML = dc.logo ? '<img src="' + P.esc(dc.logo) + '" alt="' + P.esc(dc.nombre) + '" style="height:46px;width:auto">'
+      : '<span class="logo-texto">' + P.monograma() + '<span>' + P.esc(dc.nombre) + '</span></span>';
+  }
+
   /* Modo ejemplo (carta.html?ejemplo=1 o ?ejemplo=idServicio): carta sin cliente, para revisarla */
   var ej = P.param('ejemplo');
   if (ej) {

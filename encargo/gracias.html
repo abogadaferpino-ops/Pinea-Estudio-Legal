@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-sitio="despacho">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>¡Gracias! Agenda tu asesoría · Despacho</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f7f8fa">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/assets/css/styles.css?v=20261212a">
+  <script src="/assets/js/configuracion.js?v=20261212a" defer></script>
+  <script src="/assets/js/app.js?v=20261212a" defer></script>
+  <script src="/assets/js/encargo.js?v=20261212a" defer></script>
+  <script src="/assets/js/gracias.js?v=20261212a" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header id="header" class="header"></header>
+
+  <main id="contenido" class="pagina">
+    <div class="contenedor pagina-estrecha">
+      <ol class="progreso" aria-label="Pasos para contratar">
+        <li class="hecho">1 · Eliges y pagas</li>
+        <li aria-current="step">2 · Agendas 30 min</li>
+        <li>3 · Recibes tus documentos</li>
+      </ol>
+
+      <p class="aviso aviso-alerta oculto" id="aviso-demo" role="note"><strong>Modo demostración:</strong> todavía no hay una liga de Stripe configurada para este servicio, así que no se realizó ningún cobro.</p>
+
+      <div class="exito">
+        <div class="exito-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </div>
+        <h1>¡Listo, gracias por tu confianza!</h1>
+        <p class="intro centrado">Recibimos tu pago de <strong id="g-servicio">tu servicio</strong>. Ahora elige el horario para tu asesoría; así empezamos a trabajar en tu caso.</p>
+
+        <a class="btn btn-primario btn-bloque" id="btn-agenda" href="#" target="_blank" rel="noopener" style="min-height:64px">Agenda tu asesoría de 30 min</a>
+        <p class="ayuda" id="agenda-nota" style="margin-top:10px">Se abre el calendario en una pestaña nueva. La videollamada es por Google Meet.</p>
+      </div>
+
+      <div id="bloque-carta" class="aviso aviso-info oculto" style="margin-top:28px;text-align:left">
+        <p style="margin:0 0 12px"><strong>Tu carta de encargo</strong> quedó aceptada con el folio <span class="folio" id="g-folio"></span>. Guárdala: es nuestro acuerdo por escrito.</p>
+        <a class="btn btn-borde btn-bloque" href="carta.html" target="_blank" rel="noopener">Descargar mi carta de encargo (PDF)</a>
+      </div>
+
+      <h2 style="margin-top:48px">Qué sigue</h2>
+      <ol class="lista-pasos">
+        <li><b>1</b><span><strong>Agenda tu asesoría.</strong> Elige día y hora; te llega la invitación con la liga de Google Meet a tu correo.</span></li>
+        <li><b>2</b><span><strong>Platicamos 30 minutos.</strong> Ten a la mano los documentos que tengas sobre tu caso; si los necesitamos antes, te lo pedimos por WhatsApp.</span></li>
+        <li><b>3</b><span><strong>Recibes tus documentos.</strong> Después de la asesoría te enviamos tus documentos y un resumen de lectura rápida.</span></li>
+      </ol>
+
+      <p>¿Tienes alguna duda? <a data-wa="Hola, acabo de pagar en el sitio y tengo una duda." href="#">Escríbenos por WhatsApp</a>.</p>
+      <p class="sobre-firma" data-cfg="despacho.firma"></p>
+    </div>
+  </main>
+
+  <footer id="footer" class="footer"></footer>
+</body>
+</html>

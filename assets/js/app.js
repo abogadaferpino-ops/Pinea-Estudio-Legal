@@ -10,6 +10,9 @@ window.PineaConfigLista.then(function () {
   var P = window.Pinea = {};
   P.config = C;
   P.esLiga = esLiga;
+  P.sitio = CFG.sitio || 'pinea';            // pinea · despacho · herramienta
+  P.inicio = P.sitio === 'despacho' ? 'sitio.html' : 'index.html';
+  document.body.classList.add('sitio-' + P.sitio);
 
   /* ---------- Utilidades ---------- */
   P.$ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
@@ -147,7 +150,22 @@ window.PineaConfigLista.then(function () {
   };
 
   /* ---------- Diseño elegido en crear.html (config.pagina) ---------- */
-  var G = C.pagina || null;
+  // Ligas hechas antes de que existiera «pagina»: un inicio sencillo con lo que traen.
+  if (P.sitio === 'despacho' && !C.pagina) {
+    var sobreViejo = C.sobre && C.sobre.parrafos ? C.sobre.parrafos.join('\n\n') : '';
+    C.pagina = {
+      estilo: 'clasico',
+      hero: { etiqueta: C.despacho.ciudad || '', titulo: C.despacho.nombre || 'Contratación en línea',
+        texto: 'Eliges tu servicio, aceptas tu carta de encargo y pagas desde tu celular.' },
+      secciones: [
+        { id: 'servicios', activa: true, menu: 'Servicios', etiqueta: 'Servicios', titulo: '¿Qué necesitas resolver?' },
+        { id: 'sobre', activa: !!sobreViejo, menu: 'Sobre mí', etiqueta: 'Quién te atiende', titulo: (C.sobre && C.sobre.titulo) || C.despacho.abogada || '' },
+        { id: 'contacto', activa: true, menu: 'Contacto', etiqueta: 'Contacto', titulo: 'Hablemos.' }
+      ],
+      sobreTexto: sobreViejo
+    };
+  }
+  var G = (P.sitio === 'despacho' && C.pagina) || null;
   P.pagina = G;
   var TIPOS = {
     clasica: ["'Playfair Display', Georgia, serif", "'Montserrat', system-ui, sans-serif", 'family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600'],
@@ -203,7 +221,7 @@ window.PineaConfigLista.then(function () {
     return '<span class="logo-texto">' + P.monograma() + '<span>' + P.esc(C.despacho.nombre) + '</span></span>';
   }
 
-  if (C.despacho.nombre !== 'Pinea Estudio Legal') {
+  if (P.sitio === 'despacho' && C.despacho.nombre) {
     // Título del despacho (las páginas traen el de Pinea escrito en el HTML)
     var t = document.title;
     document.title = /^Pinea Estudio Legal ·/.test(t) || !/·/.test(t)
@@ -245,7 +263,7 @@ window.PineaConfigLista.then(function () {
     P.$$('[data-principal]', ctx).forEach(function (el) {
       if (P.principal) el.setAttribute('href', P.urlServicio(P.principal));
       else if (el.dataset.principal === 'ocultar') el.classList.add('oculto');
-      else { el.setAttribute('href', 'index.html#servicios'); el.textContent = 'Ver servicios'; }
+      else { el.setAttribute('href', P.inicio + '#servicios'); el.textContent = 'Ver servicios'; }
     });
     P.$$('[data-wa]', ctx).forEach(function (el) {
       el.href = P.wa(el.dataset.wa); el.target = '_blank'; el.rel = 'noopener';
@@ -262,13 +280,40 @@ window.PineaConfigLista.then(function () {
   /* ---------- Iconos ---------- */
   P.iconoWA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.08 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.32l-.34-.2-3.57.94.95-3.48-.22-.36a9.43 9.43 0 0 1-1.44-5.02c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.9.99 6.68 2.77a9.37 9.37 0 0 1 2.76 6.68c0 5.21-4.24 9.44-9.45 9.44m8.04-17.48A11.3 11.3 0 0 0 12.05.7C5.78.7.68 5.8.68 12.06c0 2 .52 3.96 1.52 5.68L.58 23.7l6.1-1.6a11.34 11.34 0 0 0 5.37 1.37h.01c6.26 0 11.37-5.1 11.37-11.37 0-3.03-1.18-5.89-3.33-8.04"/></svg>';
 
+  /* ---------- Header y footer de la herramienta «Encargo» (marca neutra) ---------- */
+  var MARCA_ENCARGO = '<span class="marca-encargo"><span class="marca-encargo-sello" aria-hidden="true">E</span>Encargo</span>';
+  function headerHerramienta(h) {
+    h.className = 'header';
+    h.innerHTML = '<div class="contenedor">' +
+      '<a class="header-logo" href="/encargo/" aria-label="Encargo, ir al inicio">' + MARCA_ENCARGO + '</a>' +
+      '<nav class="nav nav-herramienta" aria-label="Principal" style="display:flex"><ul>' +
+        '<li class="solo-escritorio"><a href="/encargo/verificar.html">Verificar una constancia</a></li>' +
+        '<li><a class="btn btn-chico btn-primario" href="/encargo/crear.html">Crear mi página</a></li></ul></nav>' +
+      '</div>';
+  }
+  function footerHerramienta(f) {
+    f.className = 'footer';
+    f.innerHTML = '<div class="contenedor">' +
+      '<div class="footer-grid">' +
+        '<div><a class="footer-logo" href="/encargo/">' + MARCA_ENCARGO + '</a><p>Contratación en línea para abogados independientes.</p></div>' +
+        '<div><h2>Herramienta</h2><ul>' +
+          '<li><a href="/encargo/crear.html">Crear mi página</a></li>' +
+          '<li><a href="/encargo/verificar.html">Verificar una constancia</a></li>' +
+          '<li><a href="/">Ver ejemplo: Pinea Estudio Legal</a></li>' +
+        '</ul></div>' +
+      '</div>' +
+      '<div class="footer-legal"><span>Creado por <a href="/">Pinea Estudio Legal</a></span><span>Sin costo · Sin programar</span></div>' +
+    '</div>';
+  }
+
   /* ---------- Header ---------- */
   function header() {
     var h = P.$('#header');
     if (!h) return;
+    if (P.sitio === 'herramienta') return headerHerramienta(h);
     var enlaces = G && G.secciones
       ? G.secciones.filter(function (x) { return x.activa && x.menu && x.id !== 'cierre'; }).map(function (x) {
-          return '<li><a href="index.html#' + P.esc(x.id) + '">' + P.esc(x.menu) + '</a></li>';
+          return '<li><a href="' + P.inicio + '#' + P.esc(x.id) + '">' + P.esc(x.menu) + '</a></li>';
         }).join('')
       : '<li><a href="index.html#servicios">Servicios</a></li>' +
         '<li><a href="index.html#como-funciona">Cómo funciona</a></li>' +
@@ -279,7 +324,7 @@ window.PineaConfigLista.then(function () {
     h.className = 'header';
     h.innerHTML =
       '<div class="contenedor">' +
-        '<a class="header-logo" href="index.html" aria-label="' + P.esc(C.despacho.nombre) + ', ir al inicio">' +
+        '<a class="header-logo" href="' + P.inicio + '" aria-label="' + P.esc(C.despacho.nombre) + ', ir al inicio">' +
           logoHTML(C.despacho.logo) + '</a>' +
         '<nav class="nav" aria-label="Principal"><ul>' + enlaces + '<li>' + cta + '</li></ul></nav>' +
         '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-movil" aria-label="Abrir menú">' +
@@ -302,6 +347,7 @@ window.PineaConfigLista.then(function () {
   function footer() {
     var f = P.$('#footer');
     if (!f) return;
+    if (P.sitio === 'herramienta') return footerHerramienta(f);
     var c = C.contacto, d = C.despacho;
     var tel = String(c.whatsapp || '').replace(/^52/, '');
     var telFmt = tel.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
@@ -312,7 +358,7 @@ window.PineaConfigLista.then(function () {
     f.innerHTML =
       '<div class="contenedor">' +
         '<div class="footer-grid">' +
-          '<div><a class="footer-logo" href="index.html">' + logo + '</a>' +
+          '<div><a class="footer-logo" href="' + P.inicio + '">' + logo + '</a>' +
             '<p>' + P.esc(d.firma) + (d.cedula ? '<br>Cédula profesional ' + P.esc(d.cedula) : '') + '</p></div>' +
           '<div><h2>Contacto</h2><ul>' +
             (c.whatsapp ? '<li><a href="' + P.wa('Hola, me gustaría información sobre sus servicios.') + '" target="_blank" rel="noopener">WhatsApp ' + P.esc(telFmt) + '</a></li>' : '') +
@@ -323,17 +369,18 @@ window.PineaConfigLista.then(function () {
           '<div><h2>Legal</h2><ul>' +
             '<li><a href="privacidad.html">Aviso de privacidad</a></li>' +
             '<li><a href="terminos.html">Términos de contratación</a></li>' +
-            '<li><a href="verificar.html">Verificar una carta de encargo</a></li>' +
-            (!G || P.seccionActiva('preguntas') ? '<li><a href="index.html#preguntas">Preguntas frecuentes</a></li>' : '') +
+            '<li><a href="' + (P.sitio === 'pinea' ? 'encargo/' : '') + 'verificar.html">Verificar una carta de encargo</a></li>' +
+            (!G || P.seccionActiva('preguntas') ? '<li><a href="' + P.inicio + '#preguntas">Preguntas frecuentes</a></li>' : '') +
           '</ul></div>' +
         '</div>' +
-        '<div class="footer-legal"><span>© ' + new Date().getFullYear() + ' ' + P.esc(d.nombre) + '</span><span>Precios en pesos mexicanos con IVA incluido.</span></div>' +
+        '<div class="footer-legal"><span>© ' + new Date().getFullYear() + ' ' + P.esc(d.nombre) + '</span><span>Precios en pesos mexicanos con IVA incluido.</span>' +
+          (P.sitio === 'pinea' ? '<a class="liga-encargo" href="encargo/">¿Eres abogado? Conoce Encargo →</a>' : '') + '</div>' +
       '</div>';
   }
 
   /* ---------- WhatsApp flotante ---------- */
   function waFlotante() {
-    if (!C.contacto.whatsapp || P.$('main.crear')) return;
+    if (!C.contacto.whatsapp || P.sitio === 'herramienta') return;
     var a = document.createElement('a');
     a.className = 'wa-flotante';
     a.href = P.wa('Hola, vengo del sitio de ' + C.despacho.nombre + ' y tengo una pregunta.');
@@ -345,11 +392,8 @@ window.PineaConfigLista.then(function () {
 
   /* ---------- Contenido del inicio que depende del despacho ---------- */
   function inicioLiga() {
-    // Franja «¿Eres abogado?»: solo en la página de ejemplo
-    var franja = P.$('#franja-abogados');
-    if (franja && (esLiga || !(C.secciones && C.secciones.franjaCrear))) franja.remove();
-    if (G) return; // la página propia la arma pagina.js
-    var arco = (esLiga || !C.despacho.isotipo) && P.$('.hero-arco');
+    if (P.sitio !== 'pinea') return; // la página del despacho la arma pagina.js
+    var arco = !C.despacho.isotipo && P.$('.hero-arco');
     if (arco && !C.despacho.isotipo) arco.innerHTML = P.monograma('monograma-grande');
     else if (arco && C.despacho.isotipo) { var im = P.$('img', arco); if (im) im.src = C.despacho.isotipo; }
     var sobre = C.sobre;

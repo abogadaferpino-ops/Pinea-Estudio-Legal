@@ -1,20 +1,19 @@
 <!DOCTYPE html>
-<html lang="es-MX">
+<html lang="es-MX" data-sitio="herramienta">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Crea tu despacho en línea · Pinea Estudio Legal</title>
+  <title>Crear mi página · Encargo</title>
   <meta name="description" content="Crea gratis tu página de contratación legal: servicios con precio, pago en línea, agenda y carta de encargo. Sin programar.">
-  <meta name="theme-color" content="#fbfdf0">
-  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <meta name="theme-color" content="#f7f8fa">
+  <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261211b">
+  <link rel="stylesheet" href="/assets/css/styles.css?v=20261212a">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=DM+Serif+Display&family=Libre+Baskerville&family=Sora:wght@600&family=Lora:wght@600&family=Playfair+Display:wght@500&display=swap">
-  <script src="config.js?v=20261211b" defer></script>
-  <script src="assets/js/configuracion.js?v=20261211b" defer></script>
-  <script src="assets/js/app.js?v=20261211b" defer></script>
-  <script src="assets/js/crear.js?v=20261211b" defer></script>
+  <script src="/assets/js/configuracion.js?v=20261212a" defer></script>
+  <script src="/assets/js/app.js?v=20261212a" defer></script>
+  <script src="/assets/js/crear.js?v=20261212a" defer></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -22,8 +21,8 @@
 
   <main id="contenido" class="crear">
     <div class="contenedor">
-      <p class="eyebrow">Para abogados independientes</p>
-      <h1>Crea tu despacho en línea.</h1>
+      <p class="eyebrow">Encargo · Para abogados independientes</p>
+      <h1>Crea tu página de contratación.</h1>
       <p class="intro">Tus clientes eligen, pagan, agendan y aceptan tu carta de encargo desde el celular. Elige tu estilo, colores e imágenes, escribe tu presentación y te damos una liga que ya funciona. Mira cómo queda en la vista previa mientras llenas.</p>
 
       <div class="crear-grid">
@@ -218,6 +217,7 @@
                 <span class="error" id="f-agenda-error"></span>
               </div>
               <div id="ligas-stripe"></div>
+              <p class="aviso aviso-info">En cada Payment Link de Stripe, en <strong>«Después del pago» → «No mostrar la página de confirmación» → «Redirigir a tu sitio web»</strong>, pega esta dirección (es la misma para todos tus servicios):<br><strong data-redireccion style="word-break:break-all"></strong></p>
               <details class="campo">
                 <summary style="cursor:pointer;font-weight:600">Pago por transferencia SPEI (opcional)</summary>
                 <div class="form" style="margin-top:14px">
@@ -313,7 +313,7 @@
               <p class="aviso aviso-alerta">Son <strong>borradores</strong> que debes revisar antes de usarlos con clientes. Los pagos con Stripe funcionan en modo prueba mientras uses ligas de prueba.</p>
               <details>
                 <summary style="cursor:pointer;font-weight:600">Redirección para tus ligas de Stripe</summary>
-                <p class="ayuda">En cada Payment Link → «Después del pago» → «Redirigir a tu sitio web», pega la dirección de su servicio:</p>
+                <p class="ayuda">En cada Payment Link → «Después del pago» → «Redirigir a tu sitio web», pega esta dirección. Es la misma para todos tus servicios: tu página guarda en el navegador de tu cliente qué contrató y con quién, y al volver de Stripe le muestra tu marca y tu agenda.</p>
                 <ul id="lista-redirecciones" class="ayuda" style="word-break:break-all"></ul>
               </details>
               <p class="ayuda">Para editar después, guarda esta liga: <a id="liga-editar" href="#">editar mi página</a>. Tus cambios también quedan guardados en este navegador.</p>
@@ -334,7 +334,7 @@
             <h2 id="t-vista" style="font-size:1.2rem;margin:0">Vista previa</h2>
             <label class="sr-only" for="vista-pagina">Página de la vista previa</label>
             <select id="vista-pagina">
-              <option value="index.html">Inicio</option>
+              <option value="sitio.html">Inicio</option>
               <option value="contratar">Contratar</option>
               <option value="carta">Carta de encargo</option>
               <option value="terminos.html">Términos</option>
