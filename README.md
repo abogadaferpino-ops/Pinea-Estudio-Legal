@@ -22,10 +22,13 @@ Este sitio cierra ese hueco: el cliente ve el precio (con IVA incluido), paga, a
 
 ```
 ├── config.js              ← EL ÚNICO ARCHIVO QUE NECESITAS EDITAR
+├── encargo.js             Plantilla de la carta de encargo (texto legal)
 ├── index.html             Inicio
 ├── contratar.html         Flujo de compra (?servicio=id)
 ├── gracias.html           Confirmación + liga para agendar (?servicio=id)
 ├── cotizar.html           Solicitud de cotización (?servicio=id)
+├── carta.html             Vista imprimible / PDF de la carta aceptada
+├── verificar.html         Comprueba si un texto coincide con su huella SHA-256
 ├── terminos.html          Términos de contratación (BORRADOR)
 ├── privacidad.html        Aviso de privacidad integral (BORRADOR)
 ├── vercel.json            Cabeceras de caché y seguridad
@@ -54,6 +57,7 @@ Abre `config.js`: cada bloque está comentado. Lo más común:
 | Datos para transferencia | `spei` |
 | Mostrar u ocultar testimonios | `secciones.testimonios` (`true` / `false`) y la lista `testimonios` |
 | Servicios, precios y ligas de pago | `servicios` y `categorias` |
+| Carta de encargo (borrador, versión, domicilio, jurisdicción) | `encargo` y, por servicio, `noIncluye` |
 
 ### Agregar o editar un servicio
 
@@ -84,6 +88,30 @@ Todo lo que diga `"PENDIENTE"` activa un modo seguro:
 - **Formspree pendiente:** el formulario no se envía (los datos se muestran en la consola del navegador).
 - **Stripe pendiente:** el botón de pago lleva directo a `gracias.html` con un aviso de «Modo demostración».
 - **Agenda pendiente:** el botón «Agenda tu asesoría» abre WhatsApp en lugar del calendario.
+
+---
+
+## Carta de encargo y constancia de aceptación
+
+Antes de pagar, el cliente ve la **carta de encargo completa** en un recuadro con scroll. El botón de pago se activa solo cuando:
+
+1. llegó al final de la carta,
+2. marcó «He leído y acepto la carta de encargo» y
+3. escribió su nombre completo como firma (debe coincidir con el nombre del formulario; no importan mayúsculas ni acentos).
+
+Si cambia el precio (por ejemplo, el número de trabajadores), la carta se vuelve a generar y hay que leerla y aceptarla de nuevo.
+
+**Constancia.** Al aceptar se genera: folio (`PIN-AAMM-XXXX`), fecha y hora con zona horaria, nombre tecleado, correo, servicio, precio, versión de la carta y la **huella SHA-256** del texto exacto aceptado. Todo llega a tu correo por Formspree (campos `carta_*`, incluido `carta_texto`) y se guarda en el navegador del cliente (sessionStorage) para que pueda descargar su carta en PDF desde `contratar.html` (transferencia) o `gracias.html` (tarjeta).
+
+**Verificar.** En `verificar.html` pegas el texto de la carta (`carta_texto` del correo o el `.txt` que descarga el cliente) y su huella, y te dice si coinciden. Si alguien cambia una sola letra, la huella ya no coincide.
+
+**Editar la carta.**
+- Datos (domicilio, nombre legal, jurisdicción, zona horaria, versión): `config.js` → `encargo`.
+- Lo que no incluye cada servicio: `noIncluye` en cada servicio y `encargo.noIncluyeGeneral`.
+- Redacción de las cláusulas: `encargo.js`. **Cada vez que cambies el texto, sube `encargo.version`.**
+- Mientras `encargo.revisado` sea `false`, la carta muestra «BORRADOR – revisar por la abogada».
+
+> La constancia es un registro de aceptación electrónica; su valor probatorio debe valorarlo la abogada. Conserva los correos de Formspree: son tu copia del texto y de la huella.
 
 ---
 
@@ -151,6 +179,7 @@ y abre `http://localhost:8000`.
 
 ## Pendientes antes de publicar
 
+- [ ] Revisar la carta de encargo (`encargo.js`), llenar `encargo.domicilio` y `encargo.nombreLegal`, y poner `encargo.revisado: true`.
 - [ ] Revisar y firmar como definitivos `terminos.html` y `privacidad.html` (hoy dicen **BORRADOR**), incluido domicilio, plazos ARCO y autoridad competente.
 - [ ] Pegar ligas de Stripe, endpoint de Formspree, liga de Google Calendar y datos SPEI.
 - [ ] Sustituir `assets/img/foto-abogada.svg` por una foto real (vertical, 4:5).

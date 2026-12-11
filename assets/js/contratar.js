@@ -1,4 +1,4 @@
-/* Flujo de compra: resumen → datos → factura → aceptación → tarjeta (Stripe) o SPEI. */
+/* Flujo de compra: resumen → datos → factura → carta de encargo → aceptación → tarjeta (Stripe) o SPEI. */
 (function () {
   'use strict';
   var P = window.Pinea, C = P.config, $ = P.$;
@@ -16,6 +16,11 @@
   var form = $('#form-contratar');
   var btn = $('#btn-enviar');
   var estado = $('#estado');
+  var E = window.PineaEncargo;
+
+  /* Estado de la carta de encargo */
+  var caja = $('#carta-caja'), chkCarta = $('#acepto-carta'), inputFirma = $('#firma');
+  var cartaLeida = false, ultimoRango = null, textoCarta = '';
 
   /* ---------- 1. Resumen ---------- */
   $('#titulo-servicio').textContent = s.nombre;
@@ -48,15 +53,91 @@
         '<a href="cotizar.html?servicio=' + encodeURIComponent(s.id) + '&trabajadores=' + encodeURIComponent(inputN.value) + '"><strong>Pide tu cotización</strong></a>';
       aviso.classList.remove('oculto');
       btn.textContent = 'Pide tu cotización';
+      $('#bloque-encargo').classList.add('oculto');
+      estadoBoton();
       return;
     }
+    $('#bloque-encargo').classList.remove('oculto');
     aviso.classList.add('oculto');
     $('#r-precio').textContent = P.dinero(a.precio);
     $('#r-precio-nota').textContent = 'IVA incluido' + (a.etiqueta ? ' · ' + a.etiqueta : '');
     btn.textContent = metodo() === 'Tarjeta'
       ? 'Pagar ' + P.dinero(a.precio) + ' con tarjeta'
       : 'Ver datos para transferencia';
+    refrescarCarta();
+    estadoBoton();
   }
+
+  /* ---------- Carta de encargo ---------- */
+  function cliente() {
+    return { nombre: $('#nombre').value, negocio: $('#negocio').value, correo: $('#correo').value };
+  }
+  function refrescarCarta() {
+    var a = actual();
+    if (!a) return;
+    // Si cambia el precio o el rango, la carta es otra: hay que volver a leerla y aceptarla.
+    var clave = a.precio + '|' + a.etiqueta;
+    if (ultimoRango !== null && ultimoRango !== clave) {
+      cartaLeida = false;
+      chkCarta.checked = false;
+      chkCarta.disabled = true;
+      caja.scrollTop = 0;
+      $('#carta-progreso').textContent = 'El precio cambió: vuelve a leer la carta hasta el final.';
+      $('#carta-progreso').classList.remove('ok');
+    }
+    ultimoRango = clave;
+    textoCarta = E.generar({ servicio: s, precio: a.precio, rango: a.etiqueta, folio: folio, cliente: cliente() });
+    var pos = caja.scrollTop;
+    caja.innerHTML = E.html(textoCarta);
+    caja.scrollTop = pos;
+    revisarLectura();
+  }
+  function revisarLectura() {
+    if (cartaLeida) return;
+    if (caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 12) {
+      cartaLeida = true;
+      chkCarta.disabled = false;
+      var p = $('#carta-progreso');
+      p.textContent = '✓ Llegaste al final de la carta. Ya puedes aceptarla.';
+      p.classList.add('ok');
+      estadoBoton();
+    }
+  }
+  function revisarFirma() {
+    var f = inputFirma.value.trim(), n = $('#nombre').value.trim();
+    var msg = '';
+    if (!f) msg = 'Escribe tu nombre completo como firma.';
+    else if (!n) msg = 'Primero escribe tu nombre completo en «Tus datos».';
+    else if (!E.mismoNombre(f, n)) msg = 'La firma debe coincidir con tu nombre: ' + n + '.';
+    inputFirma.setCustomValidity(msg);
+    return !msg;
+  }
+  function estadoBoton() {
+    var a = actual();
+    if (!a) { btn.disabled = false; $('#faltan').textContent = ''; return; }
+    var faltan = [];
+    if (!cartaLeida) faltan.push('leer la carta hasta el final');
+    if (!chkCarta.checked) faltan.push('marcar «He leído y acepto la carta de encargo»');
+    if (!revisarFirma()) faltan.push('escribir tu nombre completo como firma');
+    btn.disabled = faltan.length > 0;
+    $('#faltan').textContent = faltan.length ? 'Para continuar te falta: ' + faltan.join(' · ') + '.' : '';
+  }
+  var tCarta;
+  caja.addEventListener('scroll', revisarLectura, { passive: true });
+  chkCarta.addEventListener('change', estadoBoton);
+  inputFirma.addEventListener('input', function () {
+    estadoBoton();
+    if (inputFirma.getAttribute('aria-invalid') === 'true' && inputFirma.checkValidity()) {
+      inputFirma.setAttribute('aria-invalid', 'false');
+      $('#firma-error').textContent = '';
+    }
+  });
+  ['nombre', 'negocio', 'correo'].forEach(function (idCampo) {
+    $('#' + idCampo).addEventListener('input', function () {
+      clearTimeout(tCarta);
+      tCarta = setTimeout(function () { refrescarCarta(); estadoBoton(); }, 250);
+    });
+  });
 
   if (s.rangos) {
     $('#campo-trabajadores').classList.remove('oculto');
@@ -94,7 +175,9 @@
     e.preventDefault();
     var a = actual();
     if (!a) { location.href = 'cotizar.html?servicio=' + encodeURIComponent(s.id) + '&trabajadores=' + encodeURIComponent(inputN.value); return; }
+    revisarFirma();
     if (!P.validar(form)) { estado.textContent = 'Revisa los campos marcados.'; return; }
+    if (!cartaLeida || !chkCarta.checked) { estadoBoton(); return; }
 
     var datos = P.datosForm(form);
     datos._subject = 'Nueva contratación ' + folio + ' · ' + s.nombre;
@@ -111,7 +194,25 @@
     btn.textContent = 'Enviando…';
     estado.textContent = '';
 
-    P.enviar(datos).then(function () {
+    // Texto exacto que se acepta (con los datos finales del formulario)
+    refrescarCarta();
+    var texto = textoCarta;
+
+    E.crearConstancia({
+      folio: folio, texto: texto, firma: datos.firma, correo: datos.correo,
+      servicio: s, precio: a.precio, rango: a.etiqueta
+    }).then(function (k) {
+      E.guardar(k, texto);
+      datos.carta_folio = k.folio;
+      datos.carta_fecha_hora = k.fechaHora;
+      datos.carta_fecha_iso = k.fechaISO;
+      datos.carta_zona_horaria_navegador = k.zonaHorariaNavegador;
+      datos.carta_firma = k.firma;
+      datos.carta_version = k.version + (k.revisada ? '' : ' (BORRADOR)');
+      datos.carta_huella_sha256 = k.huella;
+      datos.carta_texto = texto;
+      return P.enviar(datos);
+    }).then(function () {
       if (datos.metodo_pago === 'Tarjeta') {
         if (P.pendiente(a.stripe)) {
           // Modo demostración: aún no hay liga de Stripe configurada

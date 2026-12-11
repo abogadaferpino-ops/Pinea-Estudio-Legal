@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi carta de encargo · Pinea Estudio Legal</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbfdf0">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="config.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="encargo.js" defer></script>
+  <script src="assets/js/carta.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header id="header" class="header"></header>
+
+  <main id="contenido" class="pagina">
+    <div class="contenedor pagina-estrecha">
+
+      <div id="sin-carta" class="oculto">
+        <h1>No encontramos tu carta en este dispositivo.</h1>
+        <p>La carta se guarda solo en la pestaña donde contrataste, mientras esté abierta. Si ya la cerraste, escríbenos y te la enviamos por correo.</p>
+        <div class="botones"><a class="btn btn-primario" data-wa="Hola, ¿me pueden enviar mi carta de encargo?" href="#">Pedirla por WhatsApp</a></div>
+      </div>
+
+      <div id="con-carta" class="oculto">
+        <div class="botones no-imprimir" style="margin-bottom:24px">
+          <button class="btn btn-primario" type="button" id="btn-imprimir">Guardar como PDF</button>
+          <button class="btn btn-borde" type="button" id="btn-txt">Descargar texto (.txt)</button>
+        </div>
+        <p class="ayuda no-imprimir" style="margin-top:-12px">En «Guardar como PDF» elige <strong>Guardar como PDF</strong> como destino o impresora. El archivo .txt sirve para comprobar la huella en <a href="verificar.html">verificar.html</a>.</p>
+
+        <img src="assets/img/logo-verde-pino.png" alt="Pinea Estudio Legal" width="180" height="57" style="height:46px;width:auto;margin:8px 0 20px">
+
+        <section class="constancia" aria-labelledby="t-constancia">
+          <h2 id="t-constancia">Constancia de aceptación</h2>
+          <dl id="datos-constancia"></dl>
+        </section>
+
+        <article class="carta-documento carta" id="texto-carta"></article>
+      </div>
+    </div>
+  </main>
+
+  <footer id="footer" class="footer"></footer>
+</body>
+</html>

@@ -187,6 +187,7 @@
           '<div><h2>Legal</h2><ul>' +
             '<li><a href="privacidad.html">Aviso de privacidad</a></li>' +
             '<li><a href="terminos.html">Términos de contratación</a></li>' +
+            '<li><a href="verificar.html">Verificar una carta de encargo</a></li>' +
             '<li><a href="index.html#preguntas">Preguntas frecuentes</a></li>' +
           '</ul></div>' +
         '</div>' +

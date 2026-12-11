@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <script src="config.js" defer></script>
   <script src="assets/js/app.js" defer></script>
+  <script src="encargo.js" defer></script>
   <script src="assets/js/contratar.js" defer></script>
 </head>
 <body>
@@ -161,13 +162,32 @@
             <p class="aviso aviso-alerta oculto" id="aviso-prueba">Pagos en <strong>modo prueba</strong>: no se realizará ningún cargo real.</p>
           </fieldset>
 
+          <fieldset id="bloque-encargo">
+            <legend>Carta de encargo</legend>
+            <p class="ayuda" id="carta-intro">Es nuestro acuerdo por escrito: qué incluye tu servicio, qué no, cuánto cuesta y cómo trabajamos. Léela hasta el final para poder continuar.</p>
+            <div class="carta-caja carta" id="carta-caja" tabindex="0" role="region" aria-label="Texto de la carta de encargo" aria-describedby="carta-intro"></div>
+            <p class="carta-progreso" id="carta-progreso" aria-live="polite">Desliza dentro del recuadro hasta el final de la carta.</p>
+            <div class="campo">
+              <label class="check"><input type="checkbox" id="acepto-carta" name="acepto_carta" value="Sí" disabled required data-error="Marca la casilla para aceptar la carta de encargo." aria-describedby="acepto-carta-error">
+                <span>He leído y acepto la carta de encargo.</span></label>
+              <span class="error" id="acepto-carta-error" aria-live="polite"></span>
+            </div>
+            <div class="campo">
+              <label for="firma">Firma: escribe tu nombre completo</label>
+              <input id="firma" name="firma" type="text" autocomplete="off" spellcheck="false" required aria-describedby="firma-ayuda firma-error" class="input-firma">
+              <span class="ayuda" id="firma-ayuda">Debe coincidir con el nombre que escribiste arriba. Equivale a tu firma de aceptación.</span>
+              <span class="error" id="firma-error" aria-live="polite"></span>
+            </div>
+          </fieldset>
+
           <div class="campo">
             <label class="check"><input type="checkbox" id="acepto" name="acepto_terminos" value="Sí" required data-error="Para continuar, acepta los Términos y el Aviso de privacidad." aria-describedby="acepto-error">
               <span>Acepto los <a href="terminos.html" target="_blank">Términos de contratación</a> y el <a href="privacidad.html" target="_blank">Aviso de privacidad</a>.</span></label>
             <span class="error" id="acepto-error" aria-live="polite"></span>
           </div>
 
-          <button class="btn btn-primario btn-bloque" type="submit" id="btn-enviar">Continuar al pago</button>
+          <button class="btn btn-primario btn-bloque" type="submit" id="btn-enviar" disabled>Continuar al pago</button>
+          <p id="faltan" class="faltan" aria-live="polite"></p>
           <p id="estado" role="status" aria-live="polite" class="ayuda"></p>
         </form>
 
@@ -178,6 +198,7 @@
           <p>Usa tu folio como <strong>concepto de pago</strong>, así identificamos tu transferencia de inmediato.</p>
           <dl class="datos-bancarios" id="datos-spei"></dl>
           <a class="btn btn-primario btn-bloque" id="btn-comprobante" href="#" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
+          <a class="btn btn-borde btn-bloque" href="carta.html" target="_blank" rel="noopener" style="margin-top:12px">Descargar mi carta de encargo (PDF)</a>
           <p class="aviso aviso-info" style="margin-top:18px">Cuando confirmemos tu pago te enviamos por WhatsApp y correo la liga para agendar tu asesoría de 30 minutos. Normalmente lo hacemos el mismo día hábil.</p>
         </section>
       </div>

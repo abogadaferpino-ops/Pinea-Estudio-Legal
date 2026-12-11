@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verificar una carta de encargo · Pinea Estudio Legal</title>
+  <meta name="description" content="Comprueba si el texto de una carta de encargo coincide con su huella SHA-256.">
+  <meta name="theme-color" content="#fbfdf0">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="config.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="encargo.js" defer></script>
+  <script src="assets/js/verificar.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header id="header" class="header"></header>
+
+  <main id="contenido" class="pagina">
+    <div class="contenedor pagina-estrecha">
+      <p class="eyebrow">Verificación</p>
+      <h1>Verifica una carta de encargo.</h1>
+      <p class="intro">Cada carta aceptada tiene una <strong>huella SHA-256</strong>: un código que cambia por completo si se modifica una sola letra del texto. Pega el texto y su huella para comprobar que es exactamente el que se aceptó.</p>
+
+      <form id="form-verificar" class="form" novalidate>
+        <div class="campo">
+          <label for="texto">Texto de la carta</label>
+          <textarea id="texto" name="texto" rows="10" required data-error="Pega el texto completo de la carta." aria-describedby="texto-ayuda texto-error" style="min-height:220px;font-size:.9rem"></textarea>
+          <span class="ayuda" id="texto-ayuda">Usa el archivo <strong>.txt</strong> de la carta (botón «Descargar texto» en tu carta) o el texto que llegó por correo. El texto copiado de un PDF puede cambiar saltos de línea y no coincidir.</span>
+          <span class="error" id="texto-error" aria-live="polite"></span>
+        </div>
+        <div class="campo">
+          <label for="archivo">O carga el archivo .txt</label>
+          <input id="archivo" type="file" accept=".txt,text/plain">
+        </div>
+        <div class="campo">
+          <label for="huella">Huella SHA-256</label>
+          <input id="huella" name="huella" type="text" autocomplete="off" spellcheck="false" required pattern="\s*[0-9a-fA-F]{64}\s*" class="huella" data-error="La huella tiene 64 caracteres (números y letras de la a a la f)." aria-describedby="huella-error" style="font-size:.9rem">
+          <span class="error" id="huella-error" aria-live="polite"></span>
+        </div>
+        <button class="btn btn-primario btn-bloque" type="submit">Verificar</button>
+      </form>
+
+      <div id="resultado" class="aviso oculto" role="status" aria-live="polite" style="margin-top:24px;padding:20px"></div>
+    </div>
+  </main>
+
+  <footer id="footer" class="footer"></footer>
+</body>
+</html>

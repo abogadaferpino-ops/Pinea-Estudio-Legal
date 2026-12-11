@@ -7,6 +7,13 @@
   if (s) $('#g-servicio').textContent = s.nombre;
   if (P.param('demo')) $('#aviso-demo').classList.remove('oculto');
 
+  /* Carta de encargo aceptada en esta pestaña */
+  var g = window.PineaEncargo && window.PineaEncargo.leer();
+  if (g && g.constancia && (!s || g.constancia.servicioId === s.id)) {
+    $('#g-folio').textContent = g.constancia.folio;
+    $('#bloque-carta').classList.remove('oculto');
+  }
+
   var btn = $('#btn-agenda');
   var liga = C.integraciones.agenda;
   if (P.pendiente(liga)) {

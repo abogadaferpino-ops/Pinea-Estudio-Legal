@@ -64,7 +64,24 @@ window.PINEA_CONFIG = {
     prefijoFolio: "PIN"   // folio: PIN-AAMM-XXXX (ej. PIN-2612-4K7Q)
   },
 
-  /* ---------- 6. Secciones que puedes encender o apagar ---------- */
+  /* ---------- 6. Carta de encargo ----------
+     Se muestra antes de pagar y el cliente la acepta con su nombre.
+     Cada vez que cambies el texto de encargo.js, sube la "version".   */
+  encargo: {
+    revisado: false,                 // false = la carta muestra "BORRADOR – revisar por la abogada"
+    version: "1.0 (diciembre 2026)",
+    nombreLegal: "Fernanda Pino",    // nombre completo como aparece en tu cédula
+    domicilio: "[DOMICILIO – PENDIENTE]",
+    jurisdiccion: "Zacatecas, Zacatecas",
+    zonaHoraria: "America/Mexico_City",
+    // Lo que NO incluye ningún servicio (cada servicio puede agregar los suyos en "noIncluye")
+    noIncluyeGeneral: [
+      "Gastos de terceros: derechos, aranceles, honorarios notariales o cuotas de registro.",
+      "Servicios adicionales no descritos en esta carta, que se cotizan por separado."
+    ]
+  },
+
+  /* ---------- 7. Secciones que puedes encender o apagar ---------- */
   secciones: {
     testimonios: true   // false = oculta la sección de testimonios
   },
@@ -76,7 +93,7 @@ window.PINEA_CONFIG = {
     { texto: "Próximamente", autor: "", negocio: "" }
   ],
 
-  /* ---------- 7. Categorías ---------- */
+  /* ---------- 8. Categorías ---------- */
   categorias: [
     { id: "preventivo", nombre: "Laboral preventivo",            intro: "Para ordenar la relación con tu equipo antes de que haya un conflicto." },
     { id: "problema",   nombre: "Cuando ya hay un problema laboral", intro: "Para actuar con calma y con los pasos correctos cuando algo ya pasó." },
@@ -84,7 +101,7 @@ window.PINEA_CONFIG = {
     { id: "marcas",     nombre: "Marcas y datos personales",     intro: "Para proteger tu nombre comercial y la información de tus clientes." }
   ],
 
-  /* ---------- 8. Servicios ----------
+  /* ---------- 9. Servicios ----------
      tipo: "compra"     → se paga en línea (contratar.html)
            "cotizacion" → se pide cotización, sin pago (cotizar.html)
      precio: precio fijo (compra) | precioDesde: "desde $X" (cotización)
@@ -102,6 +119,7 @@ window.PINEA_CONFIG = {
       hacemos: "Revisamos tu caso contigo en una videollamada de 30 minutos por Google Meet.",
       recibes: "Orientación clara y un resumen de lectura rápida con tus siguientes pasos.",
       entrega: "El resumen llega a tu correo después de la asesoría.",
+      noIncluye: ["Redacción o revisión de documentos.", "Representación ante autoridades o tribunales.", "Seguimiento posterior al envío del resumen."],
       precio: 580,
       stripe: "PENDIENTE"
     },
@@ -115,6 +133,7 @@ window.PINEA_CONFIG = {
       hacemos: "Revisamos tus documentos laborales y señalamos los riesgos antes de que se conviertan en demandas o multas.",
       recibes: "Un dictamen en 5 días hábiles con prioridades claras y un resumen de lectura rápida.",
       entrega: "Dictamen en 5 días hábiles a partir de que recibimos tus documentos.",
+      noIncluye: ["La corrección de documentos ni la regularización de los hallazgos.", "El cálculo o pago de cuotas, multas o diferencias.", "Representación ante autoridades o tribunales."],
       etiquetaUnidad: "trabajadores",
       rangos: [
         { min: 1,  max: 5,  precio: 1160, stripe: "PENDIENTE" },
@@ -132,6 +151,7 @@ window.PINEA_CONFIG = {
       hacemos: "Redactamos un contrato individual para cada trabajador y te acompañamos el día de la firma.",
       recibes: "Contratos listos para firmar, acompañamiento en la firma y un resumen de lectura rápida.",
       entrega: "Contratos listos en un plazo que acordamos en tu asesoría.",
+      noIncluye: ["Altas ante el IMSS, cálculo de nóminas o cuotas.", "Reglamento Interior de Trabajo.", "Representación en conflictos con los trabajadores."],
       etiquetaUnidad: "trabajadores",
       rangos: [
         { min: 1, max: 3,  precio: 3480,  stripe: "PENDIENTE" },

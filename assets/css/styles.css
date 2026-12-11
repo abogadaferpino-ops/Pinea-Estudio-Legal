@@ -341,3 +341,45 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .legal .actualizado { font-size: .88rem; }
 
 .oculto { display: none !important; }
+
+/* ---------- Carta de encargo ---------- */
+.carta-caja {
+  max-height: 380px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background: var(--blanco); border: 1.5px solid rgba(74, 76, 63, .3); border-radius: 16px; padding: 20px 18px;
+}
+.carta { font-size: .9rem; line-height: 1.6; }
+.carta section { margin-bottom: 14px; }
+.carta h2 { font-size: 1.15rem; letter-spacing: .02em; margin: 0 0 6px; }
+.carta h3 { font-family: var(--font-texto); font-size: .9rem; font-weight: 700; margin: 0 0 4px; }
+.carta p { margin: 0 0 6px; }
+.carta ul { margin: 0 0 6px; padding-left: 1.2em; }
+.carta li { margin-bottom: 2px; }
+.carta-sub { font-weight: 600; margin-top: 8px !important; }
+.carta-borrador { background: #fff6e0; border: 2px solid #c99a2e; color: #5b4514; font-weight: 700; text-align: center; padding: 8px; border-radius: 10px; }
+.carta-progreso { font-size: .85rem; font-weight: 600; color: var(--texto-suave); margin: -6px 0 0; }
+.carta-progreso.ok { color: var(--oscuro); }
+.input-firma { font-family: var(--font-titulos) !important; font-size: 1.25rem !important; font-style: italic; }
+.faltan { font-size: .85rem; color: var(--texto-suave); margin: -6px 0 0; text-align: center; }
+.faltan:empty { display: none; }
+
+/* Constancia y vista imprimible */
+.constancia { background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); padding: 22px 20px; margin-bottom: 24px; }
+.constancia h2 { font-size: 1.3rem; }
+.constancia dl { display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 8px 16px; margin: 0; font-size: .88rem; }
+.constancia dt { font-weight: 700; }
+.constancia dd { margin: 0; word-break: break-word; }
+.huella { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .8rem; word-break: break-all; }
+.carta-documento { background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); padding: 28px 22px; }
+.resultado-ok { background: #e7f2dc; border: 2px solid var(--acento); }
+.resultado-mal { background: #fbe9e5; border: 2px solid #a3402e; color: #6d2a1f; }
+
+@media print {
+  @page { margin: 18mm 16mm; }
+  body { padding: 0; background: #fff; font-size: 10.5pt; }
+  .header, .footer, .wa-flotante, .saltar, .no-imprimir { display: none !important; }
+  .pagina { padding: 0; }
+  .constancia, .carta-documento { border: 0; padding: 0; box-shadow: none; }
+  .constancia { border-bottom: 1px solid #999; padding-bottom: 12px; }
+  .carta section { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
