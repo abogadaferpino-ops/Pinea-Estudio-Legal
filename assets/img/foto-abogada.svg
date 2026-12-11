@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Espacio para la fotografía de la abogada">
+  <rect width="400" height="500" fill="#cddca5"/>
+  <circle cx="200" cy="190" r="72" fill="#4a4c3f" opacity=".18"/>
+  <path d="M70 500c0-90 58-150 130-150s130 60 130 150z" fill="#4a4c3f" opacity=".18"/>
+  <text x="200" y="455" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="15" font-weight="600" letter-spacing="2" fill="#4a4c3f" opacity=".7">FOTO PRÓXIMAMENTE</text>
+</svg>

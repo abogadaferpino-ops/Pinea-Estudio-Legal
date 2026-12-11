@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pide tu cotización · Pinea Estudio Legal</title>
+  <meta name="description" content="Pide una cotización sin costo para tu servicio legal. Te respondemos en máximo 24 horas hábiles.">
+  <meta name="theme-color" content="#fbfdf0">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="config.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/cotizar.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header id="header" class="header"></header>
+
+  <main id="contenido" class="pagina">
+    <div class="contenedor pagina-estrecha">
+      <nav class="migas" aria-label="Ruta"><a href="index.html#servicios">← Volver a servicios</a></nav>
+
+      <section class="resumen textura" aria-labelledby="t-cotizar">
+        <p class="eyebrow">Cotización sin costo</p>
+        <h1 id="t-cotizar">Cuéntanos qué necesitas.</h1>
+        <p id="c-descripcion">Cada caso es distinto, por eso preferimos cotizar con tu información real y no darte un precio a ciegas.</p>
+        <div class="resumen-precio oculto" id="c-precio-box"><strong id="c-precio"></strong><span>IVA incluido · precio final según tu caso</span></div>
+      </section>
+
+      <form id="form-cotizar" class="form" novalidate>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+        <div class="campo">
+          <label for="servicio">Servicio</label>
+          <select id="servicio" name="servicio" required data-error="Elige un servicio." aria-describedby="servicio-error"></select>
+          <span class="error" id="servicio-error" aria-live="polite"></span>
+        </div>
+        <div class="campo">
+          <label for="nombre">Tu nombre</label>
+          <input id="nombre" name="nombre" type="text" autocomplete="name" required data-error="Escribe tu nombre." aria-describedby="nombre-error">
+          <span class="error" id="nombre-error" aria-live="polite"></span>
+        </div>
+        <div class="dos-col">
+          <div class="campo">
+            <label for="negocio">Nombre de tu negocio</label>
+            <input id="negocio" name="negocio" type="text" autocomplete="organization" required data-error="Escribe el nombre de tu negocio." aria-describedby="negocio-error">
+            <span class="error" id="negocio-error" aria-live="polite"></span>
+          </div>
+          <div class="campo">
+            <label for="giro">Giro</label>
+            <input id="giro" name="giro" type="text" placeholder="Ej. restaurante, tienda, consultorio" required data-error="Cuéntanos a qué se dedica tu negocio." aria-describedby="giro-error">
+            <span class="error" id="giro-error" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="trabajadores">Número de trabajadores</label>
+          <input id="trabajadores" name="trabajadores" type="number" inputmode="numeric" min="0" placeholder="Ej. 8" required data-error="Escribe cuántas personas trabajan contigo (0 si solo eres tú)." aria-describedby="trabajadores-error">
+          <span class="error" id="trabajadores-error" aria-live="polite"></span>
+        </div>
+        <div class="campo">
+          <label for="necesidad">¿Qué necesitas?</label>
+          <textarea id="necesidad" name="necesidad" required minlength="10" placeholder="Cuéntanos en pocas líneas qué está pasando y qué te gustaría lograr." data-error="Cuéntanos un poco más (al menos una línea)." aria-describedby="necesidad-error"></textarea>
+          <span class="error" id="necesidad-error" aria-live="polite"></span>
+        </div>
+        <div class="dos-col">
+          <div class="campo">
+            <label for="whatsapp">WhatsApp</label>
+            <input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[0-9 ]{10,14}" placeholder="10 dígitos" required data-error="Escribe un WhatsApp de 10 dígitos." aria-describedby="whatsapp-error">
+            <span class="error" id="whatsapp-error" aria-live="polite"></span>
+          </div>
+          <div class="campo">
+            <label for="correo">Correo electrónico</label>
+            <input id="correo" name="correo" type="email" autocomplete="email" required data-error="Escribe un correo válido." aria-describedby="correo-error">
+            <span class="error" id="correo-error" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="campo">
+          <label class="check"><input type="checkbox" id="acepto" name="acepto_privacidad" value="Sí" required data-error="Para continuar, acepta el Aviso de privacidad." aria-describedby="acepto-error">
+            <span>Acepto el <a href="privacidad.html" target="_blank">Aviso de privacidad</a>.</span></label>
+          <span class="error" id="acepto-error" aria-live="polite"></span>
+        </div>
+        <button class="btn btn-primario btn-bloque" type="submit" id="btn-enviar">Enviar solicitud</button>
+        <p id="estado" role="status" aria-live="polite" class="ayuda"></p>
+      </form>
+
+      <section id="enviado" class="panel-spei exito oculto" tabindex="-1" aria-labelledby="t-enviado">
+        <div class="exito-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </div>
+        <h2 id="t-enviado">Recibimos tu solicitud.</h2>
+        <p>Te respondemos en máximo 24 horas hábiles por WhatsApp o correo. Si es urgente, escríbenos directamente.</p>
+        <a class="btn btn-primario btn-bloque" id="btn-wa-cot" href="#" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+      </section>
+    </div>
+  </main>
+
+  <footer id="footer" class="footer"></footer>
+</body>
+</html>

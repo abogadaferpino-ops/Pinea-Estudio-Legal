@@ -1,0 +1,162 @@
+# Pinea Estudio Legal — plantilla de sitio para abogados independientes
+
+Sitio web estático (HTML, CSS y JavaScript, sin frameworks ni backend) para que un cliente **contrate un servicio legal desde el celular en 3 pasos**:
+
+1. **Elige y paga** (tarjeta con Stripe o transferencia SPEI).
+2. **Agenda** su asesoría digital de 30 minutos (Google Calendar + Google Meet).
+3. **Recibe** sus documentos y un *resumen de lectura rápida*.
+
+> ⚠️ **Los pagos están en modo prueba.** Mientras uses ligas de Stripe de prueba no se cobra nada real. Cambia a ligas de modo real solo cuando hayas revisado todo el flujo.
+
+---
+
+## El problema que resuelve
+
+El abogado independiente pierde clientes en el hueco que hay entre el **«¿cuánto cobras?»** y la **cita**: mensajes de ida y vuelta por WhatsApp, cotizaciones que se enfrían, citas que no se concretan.
+
+Este sitio cierra ese hueco: el cliente ve el precio (con IVA incluido), paga, agenda y sabe qué va a recibir, sin esperar a que le contesten. Lo que no tiene precio fijo se convierte en una solicitud de cotización ordenada que llega a tu correo.
+
+---
+
+## Estructura
+
+```
+├── config.js              ← EL ÚNICO ARCHIVO QUE NECESITAS EDITAR
+├── index.html             Inicio
+├── contratar.html         Flujo de compra (?servicio=id)
+├── gracias.html           Confirmación + liga para agendar (?servicio=id)
+├── cotizar.html           Solicitud de cotización (?servicio=id)
+├── terminos.html          Términos de contratación (BORRADOR)
+├── privacidad.html        Aviso de privacidad integral (BORRADOR)
+├── vercel.json            Cabeceras de caché y seguridad
+└── assets/
+    ├── css/styles.css
+    ├── js/ (app.js, inicio.js, contratar.js, gracias.js, cotizar.js)
+    └── img/ (logos, isotipo, patrón de marca, foto)
+```
+
+---
+
+## Cómo personalizar `config.js`
+
+Abre `config.js`: cada bloque está comentado. Lo más común:
+
+| Quiero cambiar… | Edita en `config.js` |
+|---|---|
+| Nombre, firma, cédula, ciudad | `despacho` |
+| WhatsApp, correo, Instagram | `contacto` (WhatsApp con código de país, sin `+`: `52492…`) |
+| Colores de marca | `colores` (oscuro, acento, suave, fondo) |
+| Tipografías | `tipografias` (cualquier fuente de Google Fonts) |
+| Logos, patrón, foto | `despacho.logo`, `logoClaro`, `isotipo`, `patron`, `foto` (sube el archivo a `assets/img/`) |
+| Formulario (Formspree) | `integraciones.formspree` |
+| Liga para agendar | `integraciones.agenda` |
+| Aviso de «modo prueba» | `integraciones.stripeModoPrueba` (`false` cuando cobres en real) |
+| Datos para transferencia | `spei` |
+| Mostrar u ocultar testimonios | `secciones.testimonios` (`true` / `false`) y la lista `testimonios` |
+| Servicios, precios y ligas de pago | `servicios` y `categorias` |
+
+### Agregar o editar un servicio
+
+```js
+{
+  id: "mi-servicio",            // va en la URL: contratar.html?servicio=mi-servicio
+  tipo: "compra",               // "compra" (se paga en línea) o "cotizacion" (sin pago)
+  categoria: "preventivo",      // id de una categoría de `categorias`
+  nombre: "Nombre del servicio",
+  necesidad: "Frase desde la necesidad del cliente",
+  pasando: "Qué está pasando…",
+  hacemos: "Qué hacemos…",
+  recibes: "Qué recibes…",
+  precio: 580,                  // precio fijo CON IVA  (o)
+  rangos: [                     // precio según número de trabajadores
+    { min: 1, max: 5, precio: 1160, stripe: "https://buy.stripe.com/…" }
+  ],
+  precioDesde: 4640,            // solo para cotización: muestra «Desde $4,640»
+  stripe: "https://buy.stripe.com/…"  // liga de pago si el precio es fijo
+}
+```
+
+Si el cliente indica más trabajadores que el último rango, el sitio le ofrece **«Pide tu cotización»** automáticamente.
+
+### Modo demostración
+
+Todo lo que diga `"PENDIENTE"` activa un modo seguro:
+- **Formspree pendiente:** el formulario no se envía (los datos se muestran en la consola del navegador).
+- **Stripe pendiente:** el botón de pago lleva directo a `gracias.html` con un aviso de «Modo demostración».
+- **Agenda pendiente:** el botón «Agenda tu asesoría» abre WhatsApp en lugar del calendario.
+
+---
+
+## Crear las Stripe Payment Links (con redirección a `gracias.html`)
+
+Necesitas **una liga por servicio de precio fijo y una por cada rango** (asesoría = 1, auditoría = 3, contratos = 3 → 7 ligas).
+
+1. Entra a [dashboard.stripe.com](https://dashboard.stripe.com) y activa **Modo de prueba** (interruptor arriba a la derecha).
+2. Ve a **Catálogo de productos → Añadir producto**. Ej.: «Auditoría laboral 1–5 trabajadores», precio único **$1,160 MXN**. Como el precio ya incluye IVA, no actives impuestos automáticos que lo sumen de nuevo.
+3. Ve a **Payment Links → Nuevo** y elige ese producto.
+4. En la pestaña **Después del pago** elige **«No mostrar la página de confirmación → Redirigir a tu sitio web»** y pega:
+   ```
+   https://TU-DOMINIO.vercel.app/gracias.html?servicio=auditoria-laboral
+   ```
+   (cambia `auditoria-laboral` por el `id` del servicio: `asesoria`, `auditoria-laboral` o `contratos-laborales`).
+5. Crea la liga, cópiala (`https://buy.stripe.com/test_…`) y pégala en `config.js`, en el `stripe` del servicio o rango que corresponde.
+6. Repite para cada servicio y rango.
+
+El sitio agrega a la liga `prefilled_email` (el correo del cliente) y `client_reference_id` (el folio, ej. `PIN-2612-4K7Q`), para que puedas cruzar el pago de Stripe con el formulario que llegó a tu correo.
+
+**Para cobrar en real:** repite los pasos con el modo de prueba **desactivado**, reemplaza las ligas en `config.js` y cambia `stripeModoPrueba` a `false`.
+
+---
+
+## Formspree (formularios)
+
+1. Crea una cuenta en [formspree.io](https://formspree.io) → **New form**.
+2. Copia el endpoint (`https://formspree.io/f/abcdwxyz`) y pégalo en `integraciones.formspree`.
+3. Envía una prueba desde el sitio publicado y confirma el correo de verificación que te manda Formspree.
+
+Cada envío llega con asunto («Nueva contratación PIN-…» o «Solicitud de cotización…»), el folio, el servicio, el rango, el precio y, si aplica, los datos de facturación.
+
+## Google Calendar (agenda)
+
+1. En Google Calendar: **Crear → Agenda de citas**. Duración 30 min, con **Google Meet** como lugar.
+2. Abre la agenda → **Compartir** → copia la **liga de la página de reserva**.
+3. Pégala en `integraciones.agenda`.
+
+---
+
+## Desplegar en Vercel
+
+1. Sube el proyecto a GitHub (pasos abajo).
+2. Entra a [vercel.com](https://vercel.com) → **Add New… → Project** → importa el repositorio.
+3. **Framework Preset:** `Other`. No hay comando de build ni carpeta de salida: déjalos vacíos.
+4. **Deploy.** Cada `git push` a `main` vuelve a publicar el sitio automáticamente.
+5. (Opcional) **Settings → Domains** para conectar tu dominio propio, y actualiza las ligas de redirección de Stripe.
+
+Para probar en tu computadora sin instalar nada:
+
+```bash
+python3 -m http.server 8000
+```
+
+y abre `http://localhost:8000`.
+
+---
+
+## Tipografías y licencias
+
+- **Títulos:** Playfair Display (Google Fonts, licencia OFL).
+- **Texto:** Montserrat (Google Fonts, licencia OFL), en lugar de Gotham.
+- **CS Brenan** (tipografía del manual de identidad) **no se usa**: el archivo disponible es una versión demo con licencia *Personal Use Only*, que no permite uso comercial en web. Si compras una licencia web, agrega el `@font-face` y cambia `tipografias.titulos`.
+- `.gitignore` bloquea archivos de fuentes (`.otf`, `.ttf`, `.woff`) para que no se suban por error tipografías con licencia restringida como Gotham.
+
+## Pendientes antes de publicar
+
+- [ ] Revisar y firmar como definitivos `terminos.html` y `privacidad.html` (hoy dicen **BORRADOR**), incluido domicilio, plazos ARCO y autoridad competente.
+- [ ] Pegar ligas de Stripe, endpoint de Formspree, liga de Google Calendar y datos SPEI.
+- [ ] Sustituir `assets/img/foto-abogada.svg` por una foto real (vertical, 4:5).
+- [ ] Testimonios reales con permiso del cliente, o `secciones.testimonios: false`.
+- [ ] Cambiar `despacho.sitioWeb` por el dominio final.
+
+---
+
+Abogada Fernanda Pino · Fundadora de Pinea Estudio Legal
