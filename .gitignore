@@ -1,6 +1,8 @@
-.DS_Store
+# Secretos y archivos locales: nunca se suben
+.env*
 .vercel
 node_modules
+.DS_Store
 *.log
 # Tipografías con licencia restringida: nunca las subas al repositorio
 *.otf

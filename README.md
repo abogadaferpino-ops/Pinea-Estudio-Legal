@@ -1,12 +1,32 @@
-# Pinea Estudio Legal — plantilla de sitio para abogados independientes
+# Encargo — tu página de contratación legal, sin programar
 
-Sitio web estático (HTML, CSS y JavaScript, sin frameworks ni backend) para que un cliente **contrate un servicio legal desde el celular en 3 pasos**:
+**Encargo** es una herramienta gratuita para **abogados independientes en México**: en 6 pasos arman su propia página donde el cliente **elige un servicio, ve el precio con IVA, paga, agenda y acepta su carta de encargo**, todo desde el celular.
 
-1. **Elige y paga** (tarjeta con Stripe o transferencia SPEI).
-2. **Agenda** su asesoría digital de 30 minutos (Google Calendar + Google Meet).
-3. **Recibe** sus documentos y un *resumen de lectura rápida*.
+**🔗 Demo:** https://pinea-estudio-legal.vercel.app/encargo
+· Crear una página: https://pinea-estudio-legal.vercel.app/encargo/crear
+· Ejemplo de despacho real (Pinea Estudio Legal): https://pinea-estudio-legal.vercel.app
 
-> ⚠️ **Los pagos están en modo prueba.** Mientras uses ligas de Stripe de prueba no se cobra nada real. Cambia a ligas de modo real solo cuando hayas revisado todo el flujo.
+Construido con **[Claude Code](https://claude.com/claude-code)** por una abogada que no programa: todo el código de este repositorio se escribió conversando con Claude Code, en español.
+
+> ⚠️ **Los pagos están en modo prueba.** Con ligas de Stripe de prueba no se cobra nada real. Usa la tarjeta `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC.
+
+---
+
+## Cómo usarlo (abogado)
+
+1. Entra a **https://pinea-estudio-legal.vercel.app/encargo/crear**. ¿Solo quieres ver cómo queda? Da clic en **«Llenar con un ejemplo»**.
+2. Llena los 6 pasos, mirando la vista previa en vivo:
+   1. **Tus datos**: nombre, cédula, ciudad, WhatsApp, correo.
+   2. **Marca**: estilo, colores, tipografía, logo, foto e imágenes.
+   3. **Tu página**: tu presentación y qué secciones mostrar (cómo funciona, sobre mí, galería, testimonios, preguntas frecuentes).
+   4. **Servicios**: precio fijo, por rangos (ej. número de trabajadores) o por cotización.
+   5. **Ligas**: tus Payment Links de Stripe, Formspree, tu agenda y datos para transferencia (todo opcional).
+   6. **Reglas**: reprogramación, entregables, domicilio y jurisdicción para tu carta de encargo.
+3. Da clic en **«Generar mi página»**. Recibes una liga que ya funciona; compártela por WhatsApp, Instagram o en tu firma de correo.
+
+**Cómo lo vive el cliente:** abre la liga → elige un servicio → lee y acepta la carta de encargo → paga con Stripe → recibe su folio y agenda su asesoría. Cualquiera puede comprobar después que su carta no se modificó en `/encargo/verificar`.
+
+**Sin servidor ni base de datos:** toda la configuración del abogado viaja comprimida dentro de su propia liga (`#c=…`). No hay cuentas ni contraseñas, y Encargo no guarda datos en ningún servidor propio (los formularios de cotización llegan por Formspree y los pagos los procesa Stripe).
 
 ---
 
@@ -14,7 +34,7 @@ Sitio web estático (HTML, CSS y JavaScript, sin frameworks ni backend) para que
 
 El abogado independiente pierde clientes en el hueco que hay entre el **«¿cuánto cobras?»** y la **cita**: mensajes de ida y vuelta por WhatsApp, cotizaciones que se enfrían, citas que no se concretan.
 
-Este sitio cierra ese hueco: el cliente ve el precio (con IVA incluido), paga, agenda y sabe qué va a recibir, sin esperar a que le contesten. Lo que no tiene precio fijo se convierte en una solicitud de cotización ordenada que llega a tu correo.
+Encargo cierra ese hueco: el cliente ve el precio (con IVA incluido), paga, agenda y sabe qué va a recibir, sin esperar a que le contesten. Lo que no tiene precio fijo se convierte en una solicitud de cotización ordenada que llega a tu correo.
 
 Además, antes de pagar el cliente **lee y acepta una carta de encargo** con tus reglas (alcance, entregables, reprogramación, jurisdicción). Queda una constancia con folio, fecha y huella digital, así que el «yo no sabía que no incluía eso» deja de ser tu problema.
 
