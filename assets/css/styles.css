@@ -645,9 +645,70 @@ a.contacto-item:hover { border-color: var(--acento); }
 .encargo-beneficios .tarjeta h3 { margin-bottom: 10px; }
 .encargo-beneficios .tarjeta p { margin: 0; color: var(--texto-suave); }
 /* Liga discreta a Encargo en el pie de Pinea */
-.liga-encargo { color: inherit; opacity: .85; }
-.liga-encargo:hover { opacity: 1; }
 
 /* ---------- Encargo · Llenar con un ejemplo ---------- */
 .llenar-ejemplo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 4px 0 28px; }
 .llenar-ejemplo .ayuda { flex: 1 1 260px; }
+
+/* ---------- Catálogo 2027: tarjetas compactas ---------- */
+.tarjeta-compacta h3 { margin-bottom: 8px; }
+.tarjeta-linea { font-size: .95rem; color: var(--texto-suave); margin: 0 0 12px; }
+.tarjeta-compacta.destacada { border-color: var(--acento); border-width: 2px; }
+.insignia { display: inline-block; background: var(--acento); color: var(--fondo); border-radius: 999px; padding: 4px 10px; letter-spacing: .08em; }
+.detalle { margin: 0 0 14px; font-size: .92rem; }
+.detalle summary { cursor: pointer; font-weight: 600; color: var(--acento); min-height: 44px; display: flex; align-items: center; list-style: none; }
+.detalle summary::-webkit-details-marker { display: none; }
+.detalle summary::after { content: "+"; margin-left: 8px; font-size: 1.2rem; font-weight: 400; }
+.detalle[open] summary::after { content: "–"; }
+.detalle summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+.detalle p { margin: 0 0 8px; color: var(--texto-suave); }
+.detalle ul { margin: 0 0 10px; padding-left: 1.2em; color: var(--texto-suave); }
+.detalle-nota { font-style: italic; }
+.precio-nota { margin: 0; font-size: .8rem; color: var(--texto-suave); }
+.tabla-rangos { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .92rem; }
+.tabla-rangos th, .tabla-rangos td { border: 1px solid var(--linea); padding: 8px 4px; text-align: center; }
+.tabla-rangos th { font-size: .78rem; font-weight: 700; background: var(--fondo); }
+.tabla-rangos td { font-family: var(--font-titulos); font-size: 1.05rem; }
+.tabla-rangos .tabla-mas { font-family: var(--font-texto); font-size: .8rem; color: var(--texto-suave); }
+.subgrupo { font-size: 1.15rem; margin: 36px 0 14px; }
+.panel-nota { margin: 20px 0 0; font-size: .88rem; color: var(--texto-suave); }
+
+/* Reforma 2027 */
+.aviso-reforma { background: var(--suave); border-radius: var(--radio); padding: 22px 20px; margin: 0 0 24px; }
+.aviso-reforma-texto { margin: 0 0 14px; }
+.linea-tiempo { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.linea-tiempo li { background: var(--fondo); border-radius: 10px; padding: 8px 2px; text-align: center; display: grid; gap: 2px; }
+.linea-tiempo span { font-size: .72rem; color: var(--texto-suave); }
+.linea-tiempo strong { font-size: .95rem; }
+.aviso-reforma .detalle { margin: 0; }
+
+/* Iguala: comparativa */
+.comparativa-caja { overflow-x: auto; }
+.comparativa { width: 100%; min-width: 300px; border-collapse: collapse; background: var(--blanco); border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra); font-size: .92rem; }
+.comparativa th, .comparativa td { padding: 10px 8px; border-bottom: 1px solid var(--linea); text-align: center; }
+.comparativa thead th { font-family: var(--font-titulos); font-size: 1.2rem; font-weight: 500; }
+.comparativa th[scope="row"] { text-align: left; font-weight: 600; font-size: .85rem; }
+.comparativa .fila-precio td { font-family: var(--font-titulos); font-size: 1.05rem; }
+.comparativa small { font-family: var(--font-texto); font-size: .72rem; color: var(--texto-suave); display: block; }
+.comparativa .fila-botones td { border-bottom: 0; }
+.comparativa .btn-chico { white-space: normal; padding: 8px 10px; font-size: .8rem; min-height: 40px; }
+.comparativa th, .comparativa td { padding: 10px 6px; }
+.comparativa-notas { display: grid; gap: 8px 32px; margin-top: 24px; }
+.comparativa-notas h3 { font-size: 1.05rem; margin-bottom: 6px; }
+.comparativa-notas ul { margin: 0; padding-left: 1.2em; color: var(--texto-suave); }
+@media (min-width: 760px) { .comparativa-notas { grid-template-columns: 1fr 1fr; } }
+
+/* Asesoría: abono */
+.duda-abono { font-weight: 600; margin-top: 10px !important; }
+
+/* Contratar: incluye, opciones y desglose */
+.resumen-sub { font-weight: 600; margin: 8px 0 4px; }
+#r-incluye ul { margin: 0 0 8px; padding-left: 1.2em; }
+.resumen-opciones { margin-top: 12px; }
+#r-desglose { margin: 8px 0 0; }
+
+/* Ubicación */
+.ubicacion-grid { display: grid; gap: 28px; align-items: center; }
+.mapa { border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra); background: var(--suave); }
+.mapa iframe { display: block; width: 100%; height: 320px; border: 0; }
+@media (min-width: 900px) { .ubicacion-grid { grid-template-columns: 1fr 1.2fr; gap: 56px; } .mapa iframe { height: 400px; } }

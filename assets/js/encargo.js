@@ -55,6 +55,7 @@ window.PineaConfigLista.then(function () {
        servicio: objeto de config.servicios,
        precio: número (con IVA),
        rango: texto, p. ej. "6–10 trabajadores" (opcional),
+       extras: textos de opciones elegidas, p. ej. ["Notificación por el Tribunal"] (opcional),
        folio: "PIN-2612-XXXX",
        cliente: { nombre, negocio, correo }
      }                                                                  */
@@ -77,9 +78,12 @@ window.PineaConfigLista.then(function () {
     var negocioCli = limpio(cli.negocio) || '[NEGOCIO]';
     var correoCli = limpio(cli.correo) || '[CORREO]';
 
-    var incluye = [s.hacemos, s.recibes].filter(Boolean).map(function (x) { return sinPunto(x) + '.'; });
+    // Si el servicio trae su lista «incluye», la carta usa esa lista (sin inventar alcances).
+    var incluye = (s.incluye && s.incluye.length ? [s.hacemos || s.descripcion].concat(s.incluye) : [s.hacemos, s.recibes])
+      .concat(o.extras || []).filter(Boolean).map(function (x) { return sinPunto(x) + '.'; });
     if (s.id !== 'asesoria') incluye.push('Una asesoría digital de 30 minutos por Google Meet.');
-    var noIncluye = (s.noIncluye || []).concat(en.noIncluyeGeneral || []);
+    var noIncluye = (s.noIncluye || []).concat(s.sinNoIncluyeGeneral ? [] : (en.noIncluyeGeneral || []));
+    var condiciones = (s.condiciones || []).map(function (x) { return sinPunto(x) + '. '; }).join('');
 
     var b = []; // bloques separados por una línea en blanco
     if (!en.revisado) b.push(BORRADOR);
@@ -101,7 +105,8 @@ window.PineaConfigLista.then(function () {
       'Los honorarios son de ' + pesosConLetra(o.precio) + ', con el Impuesto al Valor Agregado incluido. ' +
       'Se cubren en una sola exhibición y por adelantado, con tarjeta de crédito o débito (procesada por Stripe)' +
       (C.spei && C.spei.activo === false ? '. ' : ' o por transferencia SPEI usando el folio de esta carta como concepto de pago. ') +
-      'Si el Cliente solicita factura, se emite con los datos fiscales que proporcione.');
+      'Si el Cliente solicita factura, se emite con los datos fiscales que proporcione.' +
+      (condiciones ? ' ' + condiciones.trim() : ''));
 
     b.push('CUARTA. Entregables y plazo.\n' +
       sinPunto(s.entrega || 'El plazo de entrega se acuerda en la asesoría') + '. ' +

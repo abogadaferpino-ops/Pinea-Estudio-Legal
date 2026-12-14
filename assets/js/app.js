@@ -28,21 +28,44 @@ window.PineaConfigLista.then(function () {
   };
   P.param = function (k) { return new URLSearchParams(location.search).get(k); };
 
+  /* Busca un servicio por id; las ligas antiguas (config.alias) llevan al servicio nuevo. */
   P.servicio = function (id) {
-    return C.servicios.filter(function (s) { return s.id === id; })[0] || null;
+    var buscar = function (x) { return C.servicios.filter(function (s) { return s.id === x; })[0] || null; };
+    return buscar(id) || (C.alias && C.alias[id] ? buscar(C.alias[id]) : null);
   };
-  P.maxUnidades = function (s) { return s.rangos ? s.rangos[s.rangos.length - 1].max : null; };
+  P.maxUnidades = function (s) {
+    if (s.escalonado) return s.escalonado[s.escalonado.length - 1].hasta;
+    return s.rangos ? s.rangos[s.rangos.length - 1].max : null;
+  };
+  /* Precio escalonado: cada unidad paga el precio de su tramo (p. ej. $580 del 1 al 8 y $464 del 9 al 15). */
+  P.precioEscalonado = function (s, n) {
+    if (!s.escalonado || n < 1 || n > P.maxUnidades(s)) return null;
+    var total = 0, desde = 0;
+    s.escalonado.forEach(function (t) {
+      var cuantos = Math.max(0, Math.min(n, t.hasta) - desde);
+      total += cuantos * t.precio;
+      desde = t.hasta;
+    });
+    return total;
+  };
+  P.unidad = function (s, n) {
+    var plural = s.etiquetaUnidad || 'trabajadores';
+    return n + ' ' + (n === 1 ? (s.unidadSingular || plural.replace(/es$|s$/, '')) : plural);
+  };
   P.rangoPara = function (s, n) {
     if (!s.rangos) return null;
     return s.rangos.filter(function (r) { return n >= r.min && n <= r.max; })[0] || null;
   };
   P.precioDesde = function (s) {
     if (s.precio) return s.precio;
+    if (s.escalonado && s.escalonado.length) return s.escalonado[0].precio;
     if (s.rangos && s.rangos.length) return s.rangos[0].precio;
     return s.precioDesde || null;
   };
   P.textoPrecio = function (s) {
+    if (s.precioTexto) return s.precioTexto;
     if (s.tipo === 'compra' && s.precio) return P.dinero(s.precio);
+    if (s.escalonado) return P.dinero(s.escalonado[0].precio) + ' por ' + (s.unidadSingular || 'unidad');
     var d = P.precioDesde(s);
     return d ? 'Desde ' + P.dinero(d) : 'Cotización sin costo';
   };
@@ -317,7 +340,8 @@ window.PineaConfigLista.then(function () {
         }).join('')
       : '<li><a href="index.html#servicios">Servicios</a></li>' +
         '<li><a href="index.html#como-funciona">Cómo funciona</a></li>' +
-        '<li><a href="index.html#preguntas">Preguntas</a></li>';
+        '<li><a href="index.html#preguntas">Preguntas</a></li>' +
+        (P.sitio === 'pinea' ? '<li><a href="index.html#ubicacion">Ubicación</a></li>' : '');
     var cta = P.principal
       ? '<a class="btn btn-chico btn-primario" href="' + P.urlServicio(P.principal) + '">Agenda tu asesoría</a>'
       : '<a class="btn btn-chico btn-primario" href="cotizar.html">Pide tu cotización</a>';
@@ -364,7 +388,7 @@ window.PineaConfigLista.then(function () {
             (c.whatsapp ? '<li><a href="' + P.wa('Hola, me gustaría información sobre sus servicios.') + '" target="_blank" rel="noopener">WhatsApp ' + P.esc(telFmt) + '</a></li>' : '') +
             (c.correo ? '<li><a href="mailto:' + P.esc(c.correo) + '">' + P.esc(c.correo) + '</a></li>' : '') +
             (c.instagram ? '<li><a href="https://instagram.com/' + P.esc(c.instagram) + '" target="_blank" rel="noopener">Instagram @' + P.esc(c.instagram) + '</a></li>' : '') +
-            (d.ciudad ? '<li>' + P.esc(d.ciudad) + '</li>' : '') +
+            (d.domicilio || d.ciudad ? '<li>' + P.esc(d.domicilio || d.ciudad) + '</li>' : '') +
           '</ul></div>' +
           '<div><h2>Legal</h2><ul>' +
             '<li><a href="privacidad.html">Aviso de privacidad</a></li>' +
@@ -373,8 +397,7 @@ window.PineaConfigLista.then(function () {
             (!G || P.seccionActiva('preguntas') ? '<li><a href="' + P.inicio + '#preguntas">Preguntas frecuentes</a></li>' : '') +
           '</ul></div>' +
         '</div>' +
-        '<div class="footer-legal"><span>© ' + new Date().getFullYear() + ' ' + P.esc(d.nombre) + '</span><span>Precios en pesos mexicanos con IVA incluido.</span>' +
-          (P.sitio === 'pinea' ? '<a class="liga-encargo" href="encargo/">¿Eres abogado? Conoce Encargo →</a>' : '') + '</div>' +
+        '<div class="footer-legal"><span>© ' + new Date().getFullYear() + ' ' + P.esc(d.nombre) + '</span><span>Precios en pesos mexicanos con IVA incluido.</span></div>' +
       '</div>';
   }
 

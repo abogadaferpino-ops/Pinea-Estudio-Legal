@@ -7,13 +7,19 @@
      "modo demostración": no cobra y te avisa en pantalla.
    ===================================================================== */
 
+/* ---------- Constantes del catálogo ---------- */
+var DERECHOS_IMPI = 3126;     // CONFIRMAR con Fer: 2814 si la solicitud se presenta en línea
+var HONORARIOS_MARCA = 2320;
+var DOMICILIO = "Av. Montes Apalaches núm. 22, Fracc. Colinas del Padre Tercera Sección, Zacatecas, Zac.";
+
 window.PINEA_CONFIG = {
 
   /* ---------- 1. Despacho y marca ---------- */
   despacho: {
     nombre: "Pinea Estudio Legal",
     abogada: "Abogada Fernanda Pino",
-    firma: "Abogada Fernanda Pino · Fundadora de Pinea Estudio Legal",
+    firma: "Mtra. María Fernanda Pino Izaguirre · Fundadora de Pinea Estudio Legal",
+    domicilio: DOMICILIO,
     cedula: "13052819",
     ciudad: "Zacatecas, Zac.",
     zonas: "Zacatecas, Guadalupe y Calera",
@@ -29,7 +35,7 @@ window.PINEA_CONFIG = {
   contacto: {
     whatsapp: "524921614526",          // con código de país, sin espacios ni "+"
     correo: "abogadaferpino@gmail.com",
-    instagram: "abogadaferpino",       // sin "@"
+    instagram: "pineaestudiolegal",    // sin "@"
     horario: "Lunes a viernes, 9:00 a 18:00 h"
   },
 
@@ -69,13 +75,18 @@ window.PINEA_CONFIG = {
      Cada vez que cambies el texto de encargo.js, sube la "version".   */
   encargo: {
     revisado: true,                  // false = la carta muestra "BORRADOR – revisar por la abogada"
-    version: "1.0 (diciembre 2026)",
+    version: "1.1 (diciembre 2026)",
     nombreLegal: "María Fernanda Pino Izaguirre",    // nombre completo como aparece en tu cédula
-    domicilio: "Montes Apalaches #22, Paseo Colorines, Zacatecas, Zacatecas",
+    domicilio: DOMICILIO,
     jurisdiccion: "Zacatecas, Zacatecas",
     zonaHoraria: "America/Mexico_City",
     genero: "f",                     // "f" = «la Abogada» · "m" = «el Abogado» en la carta
     reprogramacion: { veces: 1, horas: 24 }, // veces: 0 = no se reprograma
+    // Ubicación (sección «Dónde estamos» del inicio)
+    mapa: {
+      liga: "https://maps.app.goo.gl/Mc3HSwQ7emscfYzk7",
+      embed: "https://maps.google.com/maps?q=22.7474964,-102.5962925&z=17&output=embed"
+    },
     // Lo que NO incluye ningún servicio (cada servicio puede agregar los suyos en "noIncluye")
     noIncluyeGeneral: [
       "Gastos de terceros: derechos, aranceles, honorarios notariales o cuotas de registro.",
@@ -100,49 +111,124 @@ window.PINEA_CONFIG = {
     { texto: "La confianza y el profesionalismo que generas. Sigue así de profesional y con sencillez siempre.", autor: "Cliente del despacho", negocio: "Llegó por recomendación" }
   ],
 
-  /* ---------- 8. Categorías ---------- */
+  /* ---------- 8. Pestañas de servicios (en este orden) ----------
+     intro: frase bajo las pestañas · nota: texto al pie de la pestaña
+     aviso: recuadro al inicio de la pestaña (Reforma 2027)
+     panel: "comparativa" = tabla de 2 columnas (iguala)                  */
   categorias: [
-    { id: "preventivo", nombre: "Laboral preventivo",            intro: "Para ordenar la relación con tu equipo antes de que haya un conflicto." },
-    { id: "problema",   nombre: "Cuando ya hay un problema laboral", intro: "Para actuar con calma y con los pasos correctos cuando algo ya pasó." },
-    { id: "corporativo",nombre: "Corporativo y contratos",       intro: "Para que tu negocio y tus acuerdos queden por escrito y bien hechos." },
-    { id: "marcas",     nombre: "Marcas y datos personales",     intro: "Para proteger tu nombre comercial y la información de tus clientes." }
+    {
+      id: "preventivo", nombre: "Laboral preventivo",
+      intro: "Para ordenar la relación con tu equipo antes de que haya un conflicto.",
+      aviso: {
+        titulo: "Reforma 2027: jornada de 40 horas",
+        texto: "La jornada máxima semanal baja a 46 horas el 1 de enero de 2027 y llegará a 40 horas en 2030. Te ayudamos a ajustarte con orden.",
+        linea: [["2026", "48 h"], ["2027", "46 h"], ["2028", "44 h"], ["2029", "42 h"], ["2030", "40 h"]],
+        fundamento: "LFT, arts. 59 y 132, fr. XXXIV, y Transitorio Segundo (DOF 01/05/2026)."
+      }
+    },
+    {
+      id: "conflictos", nombre: "Conflictos laborales",
+      intro: "Para actuar con calma y con los pasos correctos cuando algo ya pasó.",
+      nota: "IVA incluido. Si contratas el servicio, la asesoría se abona al total."
+    },
+    {
+      id: "iguala", nombre: "Iguala mensual", panel: "comparativa",
+      intro: "Acompañamiento legal constante por una cuota fija al mes.",
+      enAmbos: [
+        "Consultas breves ilimitadas",
+        "Prioridad de agenda",
+        "Firmas presenciales",
+        "Calendario de obligaciones",
+        "15 % de descuento en servicios fuera de la iguala"
+      ],
+      condiciones: [
+        "Contratación mínima de 3 meses.",
+        "Pago anticipado en los primeros 5 días de cada mes.",
+        "Las horas no son acumulables.",
+        "Puedes cambiar de nivel cada mes.",
+        "Más de 15 trabajadores: cotización personalizada."
+      ]
+    },
+    {
+      id: "marca", nombre: "Marca y datos personales",
+      intro: "Para proteger tu nombre comercial y la información de tus clientes."
+    },
+    {
+      id: "corporativo", nombre: "Corporativo",
+      intro: "Para que tu negocio y tus acuerdos queden por escrito y bien hechos.",
+      nota: "Cotización personalizada. Asesoría inicial: $580 IVA incluido, se abona al total."
+    },
+    {
+      id: "inmobiliario", nombre: "Inmobiliario",
+      intro: "Contratos claros para inmobiliarias, propietarios y negocios.",
+      nota: "Cotización personalizada. Asesoría inicial: $580 IVA incluido, se abona al total."
+    }
   ],
 
   /* Servicio de los botones «Agenda tu asesoría» (id de un servicio de compra) */
   servicioPrincipal: "asesoria",
 
+  /* Ligas antiguas: ?servicio=<viejo> abre el servicio nuevo */
+  alias: {
+    "audiencias-conciliacion": "representacion-patronal",
+    "juicio-laboral": "representacion-patronal",
+    "acuerdos-socios": "contratos-negocio",
+    "contratos-civiles-mercantiles": "contratos-negocio",
+    "servicios-profesionales": "contratos-negocio",
+    "obra-por-encargo": "contratos-negocio",
+    "consentimiento-informado": "confidencialidad",
+    "representacion-profeco": "profeco",
+    "contratos-inmuebles": "arrendamiento"
+  },
+
   /* ---------- 9. Servicios ----------
-     tipo: "compra"     → se paga en línea (contratar.html)
-           "cotizacion" → se pide cotización, sin pago (cotizar.html)
-     precio: precio fijo (compra) | precioDesde: "desde $X" (cotización)
-     rangos: si el precio depende del número de trabajadores.
-     stripe: Payment Link de Stripe (uno por servicio o por rango).
+     tipo: "compra"     → botón «Contratar» (contratar.html, pago en línea)
+           "cotizacion" → botón «Pide tu cotización» (cotizar.html, sin pago)
+     descripcion: la línea visible en la tarjeta
+     incluye / plazo / fundamento / nota: van en «Ver detalle»
+     precio: precio fijo · precioDesde: «Desde $X»
+     rangos: tabla por número de trabajadores (aproximado: true = precio aproximado)
+     escalonado: precio por unidad por tramos (expedientes, clases de marca)
+     opciones: casillas que suman al total (rescisión)
+     recibes / entrega / noIncluye / condiciones: se usan en la carta de encargo
+     stripe: Payment Link de Stripe (uno por servicio, por rango u opción)
   ------------------------------------------------------------------- */
   servicios: [
+    /* ----- Asesoría inicial (hero y «Todavía no sé qué necesito») ----- */
     {
       id: "asesoria",
       tipo: "compra",
-      categoria: null, // aparece en el hero y en "Todavía no sé qué necesito"
-      nombre: "Asesoría legal de 30 minutos",
+      categoria: null,
+      nombre: "Asesoría inicial de 30 minutos",
+      descripcion: "Revisamos tu caso contigo y te decimos por dónde empezar.",
       necesidad: "Tengo una duda legal y quiero saber qué hacer",
-      pasando: "Tienes una situación concreta y no sabes si es grave ni por dónde empezar.",
       hacemos: "Revisamos tu caso contigo en una videollamada de 30 minutos por Google Meet.",
-      recibes: "Orientación clara y un resumen de lectura rápida con tus siguientes pasos.",
-      entrega: "El resumen llega a tu correo después de la asesoría.",
-      noIncluye: ["Redacción o revisión de documentos.", "Representación ante autoridades o tribunales.", "Seguimiento posterior al envío del resumen."],
+      recibes: "Orientación clara sobre tu caso y tus siguientes pasos.",
+      incluye: [
+        "Informe de asesoría al día siguiente, antes de las 18 h.",
+        "Revisión de raíz a los seis meses, sin costo."
+      ],
+      entrega: "El informe de asesoría llega a tu correo al día siguiente, antes de las 18 h",
+      condiciones: ["Si el Cliente contrata algún servicio de la Abogada, el costo de esta asesoría se abona al total de ese servicio."],
+      avisoCliente: "Si contratas algún servicio, el costo de la asesoría se abona al total.",
+      noIncluye: ["Redacción o revisión de documentos.", "Representación ante autoridades o tribunales.", "Seguimiento posterior al informe, salvo la revisión de raíz a los seis meses."],
       precio: 580,
       stripe: "PENDIENTE"
     },
+
+    /* ----- 1. Laboral preventivo ----- */
     {
       id: "auditoria-laboral",
       tipo: "compra",
       categoria: "preventivo",
-      nombre: "Auditoría laboral",
-      necesidad: "Quiero saber si mi negocio está en regla con mis trabajadores",
-      pasando: "Tienes personal, pero no tienes claro si tus contratos, nóminas y prestaciones cumplen la ley.",
-      hacemos: "Revisamos tus documentos laborales y señalamos los riesgos antes de que se conviertan en demandas o multas.",
-      recibes: "Un dictamen en 5 días hábiles con prioridades claras y un resumen de lectura rápida.",
-      entrega: "Dictamen en 5 días hábiles a partir de que recibimos tus documentos.",
+      insignia: "Servicio de entrada",
+      nombre: "Auditoría laboral preventiva",
+      descripcion: "Revisamos a fondo la relación con tu personal y te decimos qué ordenar primero. Así corriges a tiempo, antes de que un detalle crezca.",
+      hacemos: "Revisamos a fondo la relación con tu personal y te decimos qué ordenar primero.",
+      recibes: "Un dictamen con prioridades claras.",
+      incluye: ["Revisión de 60 a 120 minutos.", "Dictamen en 5 días hábiles."],
+      plazo: "Duración: 60 a 120 minutos. Dictamen en 5 días hábiles.",
+      entrega: "Dictamen en 5 días hábiles a partir de que recibimos tus documentos",
       noIncluye: ["La corrección de documentos ni la regularización de los hallazgos.", "El cálculo o pago de cuotas, multas o diferencias.", "Representación ante autoridades o tribunales."],
       etiquetaUnidad: "trabajadores",
       rangos: [
@@ -152,21 +238,51 @@ window.PINEA_CONFIG = {
       ]
     },
     {
-      id: "contratos-laborales",
-      tipo: "compra",
+      id: "paquete-40h-completo",
+      tipo: "cotizacion",
       categoria: "preventivo",
-      nombre: "Contratos laborales",
-      necesidad: "Mis trabajadores no tienen contrato por escrito",
-      pasando: "Trabajan contigo de palabra y, si hay un conflicto, no tienes cómo demostrar lo que acordaron.",
-      hacemos: "Redactamos un contrato individual para cada trabajador y te acompañamos el día de la firma.",
-      recibes: "Contratos listos para firmar, acompañamiento en la firma y un resumen de lectura rápida.",
-      entrega: "Contratos listos en un plazo que acordamos en tu asesoría.",
-      noIncluye: ["Altas ante el IMSS, cálculo de nóminas o cuotas.", "Reglamento Interior de Trabajo.", "Representación en conflictos con los trabajadores."],
+      nombre: "Paquete 40 horas: Completo",
+      descripcion: "Para empresas que necesitan ordenar todo antes de la nueva jornada.",
+      incluye: ["Auditoría laboral.", "Contratos individuales de trabajo.", "Reglamento Interior de Trabajo.", "Guía para el registro electrónico de jornada."],
+      nota: "Ahorras de $1,160 a $2,900 frente a contratarlos por separado. Precio aproximado: se ajusta al número exacto de trabajadores.",
+      aproximado: true,
       etiquetaUnidad: "trabajadores",
       rangos: [
-        { min: 1, max: 3,  precio: 3480,  stripe: "PENDIENTE" },
-        { min: 4, max: 8,  precio: 7540,  stripe: "PENDIENTE" },
-        { min: 9, max: 15, precio: 11020, stripe: "PENDIENTE" }
+        { min: 1, max: 3,  precio: 8120 },
+        { min: 4, max: 8,  precio: 12760 },
+        { min: 9, max: 15, precio: 17400 }
+      ]
+    },
+    {
+      id: "paquete-40h-actualizacion",
+      tipo: "cotizacion",
+      categoria: "preventivo",
+      nombre: "Paquete 40 horas: Actualización",
+      descripcion: "Para empresas que ya tienen contratos y reglamento, y solo necesitan ajustarlos.",
+      incluye: ["Revisión de tus contratos actuales.", "Anexo de jornada para cada contrato.", "Reglamento Interior de Trabajo nuevo.", "Guía para el registro electrónico de jornada."],
+      nota: "Ahorras de $580 a $1,740 frente a contratarlos por separado. Precio aproximado: se ajusta al número exacto de trabajadores.",
+      aproximado: true,
+      etiquetaUnidad: "trabajadores",
+      rangos: [
+        { min: 1, max: 3,  precio: 5220 },
+        { min: 4, max: 8,  precio: 6960 },
+        { min: 9, max: 15, precio: 8700 }
+      ]
+    },
+    {
+      id: "contratos-laborales",
+      tipo: "cotizacion",
+      categoria: "preventivo",
+      nombre: "Contratos individuales de trabajo",
+      descripcion: "Contratos hechos para tu empresa: las reglas quedan claras desde el primer día.",
+      incluye: ["Contratos individuales de trabajo.", "Acompañamiento el día de la firma."],
+      nota: "Precio aproximado: se ajusta al número exacto de trabajadores y a otros factores.",
+      aproximado: true,
+      etiquetaUnidad: "trabajadores",
+      rangos: [
+        { min: 1, max: 3,  precio: 3480 },
+        { min: 4, max: 8,  precio: 7540 },
+        { min: 9, max: 15, precio: 11020 }
       ]
     },
     {
@@ -174,237 +290,271 @@ window.PINEA_CONFIG = {
       tipo: "cotizacion",
       categoria: "preventivo",
       nombre: "Reglamento Interior de Trabajo",
-      necesidad: "Necesito reglas claras para mi equipo",
-      pasando: "Cada quien entiende distinto los horarios, permisos y faltas, y eso genera roces.",
-      hacemos: "Redactamos tu reglamento conforme a la Ley Federal del Trabajo y te guiamos para registrarlo.",
-      recibes: "Reglamento listo para depositar ante la autoridad laboral y un resumen de lectura rápida.",
-      precioDesde: 4640
+      descripcion: "Un reglamento práctico que da orden a tu empresa y respaldo para aplicar medidas disciplinarias.",
+      hacemos: "Integramos contigo la comisión mixta, redactamos el reglamento y lo depositamos ante el Centro Federal de Conciliación y Registro Laboral.",
+      incluye: ["Horarios y descansos.", "Días y lugar de pago.", "Permisos y licencias.", "Medidas disciplinarias y su procedimiento."],
+      fundamento: "LFT, art. 423.",
+      nota: "Precio aproximado.",
+      aproximado: true,
+      etiquetaUnidad: "trabajadores",
+      rangos: [
+        { min: 1, max: 3,  precio: 4640 },
+        { min: 4, max: 8,  precio: 5800 },
+        { min: 9, max: 15, precio: 6960 }
+      ]
+    },
+    {
+      id: "compliance-laboral",
+      tipo: "compra",
+      categoria: "preventivo",
+      subgrupo: "Cumplimiento laboral",
+      nombre: "Expedientes laborales",
+      descripcion: "Integramos y resguardamos los expedientes de tu personal conforme a la LFT.",
+      hacemos: "Integramos y resguardamos los expedientes de tu personal conforme a la LFT.",
+      recibes: "Los expedientes de tu personal integrados y resguardados.",
+      nota: "Precio escalonado: $580 por cada trabajador del 1 al 8, y $464 por cada trabajador del 9 al 15. Más de 15: cotización personalizada.",
+      etiquetaUnidad: "trabajadores",
+      unidadSingular: "trabajador",
+      escalonado: [
+        { hasta: 8,  precio: 580 },
+        { hasta: 15, precio: 464 }
+      ],
+      stripe: "PENDIENTE"
     },
     {
       id: "repse",
       tipo: "cotizacion",
       categoria: "preventivo",
-      nombre: "Registro REPSE",
-      necesidad: "Presto servicios especializados y me piden el REPSE",
-      pasando: "Un cliente te pide tu registro REPSE para seguir contratándote.",
-      hacemos: "Revisamos si te corresponde, preparamos la información y te acompañamos en el trámite.",
-      recibes: "Expediente del trámite y un resumen de lectura rápida de tus obligaciones.",
-    },
-    {
-      id: "compliance-laboral",
-      tipo: "cotizacion",
-      categoria: "preventivo",
-      nombre: "Compliance y expedientes laborales",
-      necesidad: "Quiero tener en orden el expediente de cada trabajador",
-      pasando: "Los papeles de tu personal están incompletos o dispersos.",
-      hacemos: "Armamos un sistema de expedientes y políticas internas que puedas mantener tú.",
-      recibes: "Expedientes ordenados, formatos reutilizables y un resumen de lectura rápida."
-    },
-    {
-      id: "inspecciones-stps",
-      tipo: "cotizacion",
-      categoria: "problema",
-      nombre: "Inspecciones de la STPS",
-      necesidad: "Me llegó una inspección del trabajo",
-      pasando: "Recibiste un citatorio o una visita de la Secretaría del Trabajo.",
-      hacemos: "Revisamos lo que te piden, preparamos la documentación y te acompañamos en el proceso.",
-      recibes: "Documentación lista para la inspección y un resumen de lectura rápida."
+      subgrupo: "Cumplimiento laboral",
+      nombre: "REPSE",
+      descripcion: "Cumplimiento de requisitos y contratos para servicios u obras especializadas."
     },
     {
       id: "calculo-prestaciones",
       tipo: "cotizacion",
-      categoria: "problema",
+      categoria: "preventivo",
+      subgrupo: "Cumplimiento laboral",
       nombre: "Cálculo de prestaciones",
-      necesidad: "Un trabajador se va y no sé cuánto le corresponde",
-      pasando: "Necesitas pagar un finiquito o una liquidación y no quieres equivocarte.",
-      hacemos: "Calculamos aguinaldo, vacaciones, prima vacacional y, si aplica, indemnización.",
-      recibes: "Cálculo desglosado y explicado, y un resumen de lectura rápida.",
+      descripcion: "Calculamos con exactitud lo que corresponde a cada persona trabajadora.",
       precioDesde: 580
     },
     {
+      id: "inspecciones-stps",
+      tipo: "cotizacion",
+      categoria: "preventivo",
+      subgrupo: "Cumplimiento laboral",
+      nombre: "Inspecciones laborales",
+      descripcion: "Preparamos contigo la documentación para recibir la inspección en orden y con calma."
+    },
+
+    /* ----- 2. Conflictos laborales ----- */
+    {
       id: "contencion",
       tipo: "compra",
-      categoria: "problema",
-      nombre: "Contención: resolver antes del juicio",
-      necesidad: "Ya surgió un conflicto con un trabajador y no quiero llegar a juicio",
-      pasando: "Hay un reclamo, una amenaza de demanda o un trabajador inconforme, y quieres resolverlo antes de que escale.",
-      hacemos: "En una asesoría revisamos el conflicto y diseñamos contigo una estrategia para resolverlo, cuidando tu tranquilidad y tu bolsillo.",
-      recibes: "Una estrategia clara con los pasos a seguir y un resumen de lectura rápida.",
-      entrega: "El resumen llega a tu correo después de la asesoría.",
+      categoria: "conflictos",
+      nombre: "Contención",
+      descripcion: "Diseñamos contigo una estrategia para resolver el conflicto antes de que llegue a juicio.",
+      hacemos: "En una asesoría revisamos el conflicto y diseñamos contigo una estrategia para resolverlo antes de que llegue a juicio.",
+      recibes: "Una estrategia clara con los pasos a seguir.",
+      entrega: "La estrategia queda definida en la asesoría",
       noIncluye: ["La redacción de convenios, actas o avisos.", "Representación ante el Centro de Conciliación o el Tribunal Laboral.", "Pagos o cálculos de prestaciones."],
       precio: 580,
       stripe: "PENDIENTE"
     },
     {
       id: "rescision-laboral",
-      tipo: "cotizacion",
-      categoria: "problema",
+      tipo: "compra",
+      categoria: "conflictos",
       nombre: "Rescisión laboral",
-      necesidad: "Necesito terminar una relación laboral de forma correcta",
-      pasando: "Un trabajador incurrió en una falta grave y quieres actuar conforme a la ley.",
-      hacemos: "Revisamos el caso, preparamos el aviso de rescisión y te decimos cómo entregarlo.",
-      recibes: "Aviso de rescisión y un resumen de lectura rápida con los pasos a seguir."
+      descripcion: "Una salida correcta y humana, con el aviso de rescisión bien elaborado y notificado.",
+      hacemos: "Elaboramos el aviso de rescisión y lo notificamos correctamente.",
+      recibes: "El aviso de rescisión elaborado y notificado.",
+      opciones: [
+        { id: "notificacion-tribunal", texto: "Notificación por el Tribunal", precio: 1160, stripeCon: "PENDIENTE" }
+      ],
+      precio: 2900,
+      stripe: "PENDIENTE"
     },
     {
       id: "aplicacion-sanciones",
-      tipo: "cotizacion",
-      categoria: "problema",
+      tipo: "compra",
+      categoria: "conflictos",
       nombre: "Aplicación de sanciones",
-      necesidad: "Quiero sancionar una falta sin exponerme",
-      pasando: "Hubo retardos, faltas o indisciplina y no sabes qué sanción es válida.",
-      hacemos: "Revisamos tu reglamento y el caso, y preparamos las actas y la sanción procedente.",
-      recibes: "Actas administrativas listas y un resumen de lectura rápida."
+      descripcion: "Medidas disciplinarias correctas y proporcionales, con respaldo ante reclamaciones.",
+      hacemos: "Aplicamos contigo medidas disciplinarias correctas y proporcionales, con respaldo ante reclamaciones.",
+      recibes: "La medida disciplinaria aplicada y documentada.",
+      incluye: ["Acompañamiento presencial."],
+      precio: 1160,
+      stripe: "PENDIENTE"
     },
     {
-      id: "audiencias-conciliacion",
+      id: "representacion-patronal",
       tipo: "cotizacion",
-      categoria: "problema",
-      nombre: "Representación en audiencias de conciliación",
-      necesidad: "Me citaron al Centro de Conciliación Laboral",
-      pasando: "Un extrabajador inició una conciliación y tienes fecha de audiencia.",
-      hacemos: "Preparamos tu postura y te representamos en la audiencia.",
-      recibes: "Representación en la audiencia y un resumen de lectura rápida del resultado.",
+      categoria: "conflictos",
+      nombre: "Representación patronal",
+      descripcion: "Te representamos en audiencias de conciliación y en juicio laboral.",
+      precioTexto: "Conciliación desde $1,160",
+      precioNota: "Juicio: según el caso",
       precioDesde: 1160
     },
+
+    /* ----- 3. Iguala mensual (tabla comparativa) ----- */
     {
-      id: "juicio-laboral",
+      id: "iguala-basica",
       tipo: "cotizacion",
-      categoria: "problema",
-      nombre: "Defensa en juicio laboral",
-      necesidad: "Me demandaron y necesito que me representen",
-      pasando: "Un extrabajador presentó una demanda ante el Tribunal Laboral y no hubo acuerdo en la conciliación.",
-      hacemos: "Te representamos y defendemos como patrón durante el juicio. El costo depende del caso en concreto.",
-      recibes: "Representación en el juicio y resúmenes de lectura rápida de cada etapa."
+      categoria: "iguala",
+      nombre: "Iguala Básica",
+      columna: "Básico",
+      descripcion: "6 horas al mes, 1 conciliación, capacitación bimestral y respuesta en 48 h hábiles.",
+      caracteristicas: { "Horas al mes": "6", "Conciliaciones": "1", "Capacitación": "Bimestral", "Inspecciones": "—", "Respuesta": "48 h hábiles" },
+      periodo: "al mes",
+      etiquetaUnidad: "trabajadores",
+      rangos: [
+        { min: 1, max: 3,  precio: 4640 },
+        { min: 4, max: 8,  precio: 5800 },
+        { min: 9, max: 15, precio: 6960 }
+      ]
     },
+    {
+      id: "iguala-integral",
+      tipo: "cotizacion",
+      categoria: "iguala",
+      nombre: "Iguala Integral",
+      columna: "Integral",
+      descripcion: "12 horas al mes, 2 conciliaciones, capacitación mensual, inspecciones y respuesta en 24 h.",
+      caracteristicas: { "Horas al mes": "12", "Conciliaciones": "2", "Capacitación": "Mensual", "Inspecciones": "Incluidas", "Respuesta": "24 h" },
+      periodo: "al mes",
+      etiquetaUnidad: "trabajadores",
+      rangos: [
+        { min: 1, max: 3,  precio: 7540 },
+        { min: 4, max: 8,  precio: 9280 },
+        { min: 9, max: 15, precio: 11020 }
+      ]
+    },
+
+    /* ----- 4. Marca y datos personales ----- */
+    {
+      id: "viabilidad-marca",
+      tipo: "compra",
+      categoria: "marca",
+      nombre: "Análisis de viabilidad de marca",
+      descripcion: "Analizamos si tu marca es viable ante el IMPI antes de solicitar su registro.",
+      hacemos: "Analizamos la viabilidad de tu marca ante el IMPI.",
+      recibes: "Un dictamen de viabilidad.",
+      precio: 1160,
+      stripe: "PENDIENTE"
+    },
+    {
+      id: "registro-marca",
+      tipo: "compra",
+      categoria: "marca",
+      nombre: "Registro de marca",
+      descripcion: "Presentamos tu solicitud de registro de marca ante el IMPI.",
+      hacemos: "Presentamos tu solicitud de registro de marca ante el IMPI.",
+      recibes: "Tu solicitud de registro presentada ante el IMPI.",
+      etiquetaUnidad: "clases",
+      unidadSingular: "clase",
+      escalonado: [{ hasta: 45, precio: DERECHOS_IMPI + HONORARIOS_MARCA }],
+      desglose: [["Derechos IMPI", DERECHOS_IMPI], ["Honorarios", HONORARIOS_MARCA]],
+      nota: "Precio por clase. Incluye los derechos del IMPI de la solicitud.",
+      condiciones: [
+        "Los honorarios incluyen los derechos que cobra el IMPI por la solicitud de registro de cada clase ($" + DERECHOS_IMPI.toLocaleString("es-MX") + " por clase). La tarifa del IMPI no se reembolsa si el registro se niega."
+      ],
+      avisoCliente: "El precio incluye los derechos del IMPI de la solicitud por cada clase. La tarifa del IMPI no se reembolsa si el registro se niega.",
+      sinNoIncluyeGeneral: true,
+      noIncluye: [
+        "Gastos de terceros distintos de los derechos del IMPI por la solicitud de cada clase.",
+        "Servicios adicionales no descritos en esta carta, que se cotizan por separado."
+      ],
+      stripe: "PENDIENTE"
+    },
+    {
+      id: "cotitularidad",
+      tipo: "cotizacion",
+      categoria: "marca",
+      nombre: "Convenio de cotitularidad",
+      descripcion: "Redactamos el convenio de cotitularidad con las reglas de uso y decisión sobre la marca.",
+      precioTexto: "Cotización aparte"
+    },
+    {
+      id: "aviso-privacidad",
+      tipo: "compra",
+      categoria: "marca",
+      nombre: "Aviso de privacidad",
+      descripcion: "Redactamos tu aviso de privacidad según los datos que realmente tratas.",
+      hacemos: "Redactamos tu aviso de privacidad según los datos que realmente tratas.",
+      recibes: "Tu aviso de privacidad listo para publicar.",
+      incluye: [
+        "Aviso integral adaptado al giro de tu negocio.",
+        "Aviso simplificado para letrero o formulario.",
+        "Actualizado a la ley de datos personales de 2025.",
+        "Archivo Word editable y PDF.",
+        "Una ronda de ajustes."
+      ],
+      plazo: "Entrega en 5 días hábiles; incluye una ronda de ajustes.",
+      entrega: "Entrega en 5 días hábiles; incluye una ronda de ajustes",
+      precio: 2320,
+      stripe: "PENDIENTE"
+    },
+
+    /* ----- 5. Corporativo (cotización personalizada) ----- */
     {
       id: "sociedades-actas",
       tipo: "cotizacion",
       categoria: "corporativo",
-      nombre: "Constitución de sociedades y actas de asamblea",
-      necesidad: "Quiero formalizar mi empresa o actualizar sus actas",
-      pasando: "Vas a asociarte, crecer o hacer cambios en tu sociedad.",
-      hacemos: "Te ayudamos a elegir el tipo de sociedad y preparamos los documentos con el notario.",
-      recibes: "Estatutos o actas listos y un resumen de lectura rápida."
+      nombre: "Sociedades y formalización",
+      descripcion: "Constitución de sociedades mercantiles, estatutos, objeto social, gestoría y actas de asamblea."
     },
     {
-      id: "acuerdos-socios",
+      id: "contratos-negocio",
       tipo: "cotizacion",
       categoria: "corporativo",
-      nombre: "Acuerdos entre socios",
-      necesidad: "Tengo socios y quiero dejar claras las reglas",
-      pasando: "Emprendes con otras personas y no han puesto por escrito cómo deciden, cuánto aporta cada quien o qué pasa si alguien se va.",
-      hacemos: "Redactamos un acuerdo entre socios con lo que realmente pactaron.",
-      recibes: "Acuerdo listo para firmar y un resumen de lectura rápida."
-    },
-    {
-      id: "contratos-civiles-mercantiles",
-      tipo: "cotizacion",
-      categoria: "corporativo",
-      nombre: "Contratos civiles y mercantiles",
-      necesidad: "Necesito un contrato con un cliente, proveedor o socio",
-      pasando: "Vas a cerrar un acuerdo importante y quieres que quede por escrito.",
-      hacemos: "Redactamos o revisamos el contrato para que refleje lo que acordaron.",
-      recibes: "Contrato listo para firmar y un resumen de lectura rápida."
-    },
-    {
-      id: "contratos-inmuebles",
-      tipo: "cotizacion",
-      categoria: "corporativo",
-      nombre: "Arrendamiento, compraventa y comodato",
-      necesidad: "Voy a rentar, prestar, comprar o vender un inmueble o un bien",
-      pasando: "Vas a rentar un local, prestar o vender un bien, o apartar una compra, y quieres que quede bien hecho.",
-      hacemos: "Redactamos tu contrato de arrendamiento, subarrendamiento, promesa de compraventa, compraventa o comodato.",
-      recibes: "Contrato listo para firmar y un resumen de lectura rápida."
-    },
-    {
-      id: "servicios-profesionales",
-      tipo: "cotizacion",
-      categoria: "corporativo",
-      nombre: "Contrato de prestación de servicios profesionales",
-      necesidad: "Contrato a un profesionista o presto mis servicios a una empresa",
-      pasando: "Trabajas con freelancers, consultores o proveedores, o tú eres uno, y no hay nada por escrito.",
-      hacemos: "Redactamos el contrato con el alcance, los pagos, los plazos y la confidencialidad que acordaron.",
-      recibes: "Contrato listo para firmar y un resumen de lectura rápida."
-    },
-    {
-      id: "obra-por-encargo",
-      tipo: "cotizacion",
-      categoria: "corporativo",
-      nombre: "Contrato de obra por encargo",
-      necesidad: "Encargué un libro, una canción, un software u otra obra",
-      pasando: "Le pediste a alguien crear una obra para ti (o tú la creas para otro) y no está claro de quién son los derechos.",
-      hacemos: "Redactamos el contrato de obra por encargo para libros, composiciones musicales, canciones, software, entre otros.",
-      recibes: "Contrato listo para firmar y un resumen de lectura rápida."
+      nombre: "Contratos para tu negocio",
+      descripcion: "Contratos comerciales, acuerdos entre socios, servicios profesionales y obra por encargo (libros, música, software)."
     },
     {
       id: "confidencialidad",
       tipo: "cotizacion",
       categoria: "corporativo",
-      nombre: "Acuerdo de confidencialidad",
-      necesidad: "Voy a compartir información sensible de mi negocio",
-      pasando: "Vas a mostrar tu proyecto, tus clientes o tus procesos a un socio, proveedor o trabajador.",
-      hacemos: "Redactamos un acuerdo de confidencialidad a la medida de la información que vas a compartir.",
-      recibes: "Acuerdo listo para firmar y un resumen de lectura rápida."
+      nombre: "Confidencialidad",
+      descripcion: "Acuerdos de confidencialidad y consentimientos informados."
     },
     {
       id: "profeco",
       tipo: "cotizacion",
       categoria: "corporativo",
-      nombre: "Cumplimiento ante PROFECO",
-      necesidad: "Quiero vender sin problemas con PROFECO",
-      pasando: "Vendes al público y no sabes si tus precios, garantías o contratos de adhesión cumplen.",
-      hacemos: "Revisamos tus prácticas de venta y documentos frente a la Ley Federal de Protección al Consumidor.",
-      recibes: "Recomendaciones y documentos ajustados, con un resumen de lectura rápida."
+      nombre: "Consumidor",
+      descripcion: "Cumplimiento de la Ley Federal de Protección al Consumidor y representación ante PROFECO."
+    },
+
+    /* ----- 6. Inmobiliario (cotización personalizada) ----- */
+    {
+      id: "arrendamiento",
+      tipo: "cotizacion",
+      categoria: "inmobiliario",
+      nombre: "Arrendamiento y subarrendamiento",
+      descripcion: "Reglas claras sobre renta, plazos y entrega del inmueble."
     },
     {
-      id: "representacion-profeco",
+      id: "promesa-compraventa",
       tipo: "cotizacion",
-      categoria: "corporativo",
-      nombre: "Representación ante PROFECO",
-      necesidad: "Un cliente presentó una queja ante PROFECO",
-      pasando: "Te llegó una queja o un citatorio de la Procuraduría Federal del Consumidor.",
-      hacemos: "Revisamos la queja, preparamos tu respuesta y te representamos en el procedimiento.",
-      recibes: "Representación ante PROFECO y un resumen de lectura rápida del resultado."
+      categoria: "inmobiliario",
+      nombre: "Promesa de compraventa",
+      descripcion: "Deja por escrito las condiciones mientras se prepara la operación."
     },
     {
-      id: "registro-marca",
+      id: "compraventa",
       tipo: "cotizacion",
-      categoria: "marcas",
-      nombre: "Registro de marca y análisis de viabilidad",
-      necesidad: "Quiero proteger el nombre de mi negocio",
-      pasando: "Ya usas un nombre o logo y no sabes si alguien más lo tiene registrado.",
-      hacemos: "Analizamos la viabilidad ante el IMPI y, si conviene, presentamos tu solicitud.",
-      recibes: "Dictamen de viabilidad, solicitud presentada y un resumen de lectura rápida."
+      categoria: "inmobiliario",
+      nombre: "Compraventa",
+      descripcion: "Revisamos y acompañamos la operación para que las condiciones queden claras."
     },
     {
-      id: "cotitularidad",
+      id: "comodato",
       tipo: "cotizacion",
-      categoria: "marcas",
-      nombre: "Convenio de cotitularidad de marca",
-      necesidad: "Comparto una marca con otra persona",
-      pasando: "La marca es de dos o más personas y no han acordado quién puede usarla, licenciarla o qué pasa si se separan.",
-      hacemos: "Redactamos el convenio de cotitularidad con las reglas de uso y decisión sobre la marca.",
-      recibes: "Convenio listo para firmar y un resumen de lectura rápida."
-    },
-    {
-      id: "aviso-privacidad",
-      tipo: "cotizacion",
-      categoria: "marcas",
-      nombre: "Aviso de privacidad",
-      necesidad: "Recabo datos de mis clientes y no tengo aviso de privacidad",
-      pasando: "Pides nombres, teléfonos o correos y la ley te obliga a informar para qué los usas.",
-      hacemos: "Redactamos tu aviso de privacidad según los datos que realmente tratas.",
-      recibes: "Aviso integral y simplificado listos para publicar, y un resumen de lectura rápida."
-    },
-    {
-      id: "consentimiento-informado",
-      tipo: "cotizacion",
-      categoria: "marcas",
-      nombre: "Consentimiento informado",
-      necesidad: "Necesito que mis clientes o pacientes firmen su consentimiento",
-      pasando: "Ofreces servicios (de salud, estética, bienestar u otros) en los que tu cliente debe conocer y aceptar los riesgos antes de empezar.",
-      hacemos: "Redactamos tu formato de consentimiento informado de acuerdo con el servicio que prestas.",
-      recibes: "Formato listo para usar y un resumen de lectura rápida."
+      categoria: "inmobiliario",
+      nombre: "Comodato",
+      descripcion: "Préstamo de uso gratuito con reglas claras de devolución."
     }
   ]
 };

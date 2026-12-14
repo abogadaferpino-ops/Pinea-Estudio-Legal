@@ -21,11 +21,14 @@ window.PineaConfigLista.then(function () {
     var s = P.servicio(sel.value);
     var box = $('#c-precio-box');
     if (s) {
-      $('#t-cotizar').textContent = s.necesidad;
-      $('#c-descripcion').textContent = s.hacemos + ' ' + s.recibes;
+      $('#t-cotizar').textContent = s.necesidad || s.nombre;
+      $('#c-descripcion').textContent = s.descripcion || [s.hacemos, s.recibes].filter(Boolean).join(' ');
       var d = P.precioDesde(s);
-      box.classList.toggle('oculto', !d);
-      if (d) $('#c-precio').textContent = 'Desde ' + P.dinero(d);
+      box.classList.toggle('oculto', !d && !s.precioTexto);
+      if (s.precioTexto) $('#c-precio').textContent = s.precioTexto;
+      else if (d) $('#c-precio').textContent = 'Desde ' + P.dinero(d) + (s.periodo ? ' ' + s.periodo : '');
+      var nota = $('#c-precio-nota');
+      if (nota) nota.textContent = s.precioNota || (s.aproximado ? 'IVA incluido · precio aproximado según tu número de trabajadores' : 'IVA incluido · precio final según tu caso');
     } else {
       $('#t-cotizar').textContent = 'Cuéntanos qué necesitas.';
       $('#c-descripcion').textContent = 'Cada caso es distinto, por eso preferimos cotizar con tu información real y no darte un precio a ciegas.';
@@ -33,7 +36,15 @@ window.PineaConfigLista.then(function () {
     }
   }
   var pre = P.param('servicio');
-  if (pre && P.servicio(pre)) sel.value = pre;
+  var sPre = pre && P.servicio(pre);
+  if (sPre) {
+    sel.value = sPre.id;
+    // Liga antigua (alias): se corrige la dirección al servicio nuevo
+    if (sPre.id !== pre && window.history && history.replaceState) {
+      var qs = new URLSearchParams(location.search); qs.set('servicio', sPre.id);
+      history.replaceState(null, '', location.pathname + '?' + qs.toString() + location.hash);
+    }
+  }
   var t = parseInt(P.param('trabajadores'), 10);
   if (t >= 0) $('#trabajadores').value = t;
   sel.addEventListener('change', pintar);

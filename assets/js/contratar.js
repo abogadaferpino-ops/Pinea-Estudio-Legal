@@ -7,6 +7,11 @@ window.PineaConfigLista.then(function () {
   var s = P.servicio(id);
 
   if (!s) { $('#sin-servicio').classList.remove('oculto'); return; }
+  // Liga antigua (alias): se corrige la dirección al servicio nuevo
+  if (s.id !== id && window.history && history.replaceState) {
+    var qs = new URLSearchParams(location.search); qs.set('servicio', s.id);
+    history.replaceState(null, '', location.pathname + '?' + qs.toString() + location.hash);
+  }
   if (s.tipo !== 'compra') { location.replace(P.enlace('cotizar.html?servicio=' + encodeURIComponent(s.id))); return; }
 
   document.title = 'Contratar ' + s.nombre + ' · ' + C.despacho.nombre;
@@ -26,7 +31,28 @@ window.PineaConfigLista.then(function () {
   $('#titulo-servicio').textContent = s.nombre;
   $('#r-hacemos').textContent = s.hacemos;
   $('#r-recibes').textContent = s.recibes;
-  $('#r-entrega').textContent = s.entrega || '';
+  $('#r-entrega').textContent = s.entrega ? s.entrega.replace(/[.\s]*$/, '.') : '';
+  if (s.incluye && s.incluye.length && $('#r-incluye')) {
+    $('#r-incluye-lista').innerHTML = s.incluye.map(function (x) { return '<li>' + P.esc(x) + '</li>'; }).join('');
+    $('#r-incluye').classList.remove('oculto');
+  }
+  if (s.avisoCliente && $('#r-condiciones')) {
+    $('#r-condiciones').textContent = s.avisoCliente;
+    $('#r-condiciones').classList.remove('oculto');
+  }
+  /* Casillas opcionales que suman al total (p. ej. notificación por el Tribunal) */
+  var cajaOpc = $('#r-opciones');
+  if (s.opciones && cajaOpc) {
+    cajaOpc.innerHTML = s.opciones.map(function (o, i) {
+      return '<label class="check"><input type="checkbox" class="opcion" data-i="' + i + '" name="opcion_' + P.esc(o.id) + '" value="Sí"> ' +
+        P.esc(o.texto) + ' <strong>(+' + P.dinero(o.precio) + ')</strong></label>';
+    }).join('');
+    cajaOpc.classList.remove('oculto');
+  }
+  function opcionesElegidas() {
+    return P.$$('.opcion', cajaOpc || document).filter(function (c) { return c.checked; })
+      .map(function (c) { return s.opciones[+c.dataset.i]; });
+  }
   if (C.integraciones.stripeModoPrueba) $('#aviso-prueba').classList.remove('oculto');
   // Sin datos bancarios configurados (spei.activo: false) no se ofrece transferencia
   if (C.spei && C.spei.activo === false) $('#m-spei').closest('.metodo').classList.add('oculto');
@@ -36,18 +62,45 @@ window.PineaConfigLista.then(function () {
   var max = P.maxUnidades(s);
 
   function actual() {
-    if (!s.rangos) return { precio: s.precio, stripe: s.stripe, etiqueta: '' };
-    var n = parseInt(inputN.value, 10) || 1;
-    var r = P.rangoPara(s, n);
-    if (!r) return null; // fuera de rango → cotización
-    return { precio: r.precio, stripe: r.stripe, etiqueta: r.min + '–' + r.max + ' ' + (s.etiquetaUnidad || 'trabajadores') };
+    var base;
+    if (s.escalonado) {
+      var ne = parseInt(inputN.value, 10) || 1;
+      var total = P.precioEscalonado(s, ne);
+      if (total == null) return null; // fuera de rango → cotización
+      base = { precio: total, stripe: s.stripe, etiqueta: P.unidad(s, ne), n: ne };
+    } else if (s.rangos) {
+      var n = parseInt(inputN.value, 10) || 1;
+      var r = P.rangoPara(s, n);
+      if (!r) return null; // fuera de rango → cotización
+      base = { precio: r.precio, stripe: r.stripe, etiqueta: r.min + '–' + r.max + ' ' + (s.etiquetaUnidad || 'trabajadores') };
+    } else {
+      base = { precio: s.precio, stripe: s.stripe, etiqueta: '' };
+    }
+    base.extras = [];
+    opcionesElegidas().forEach(function (o) {
+      base.precio += o.precio;
+      base.extras.push(o.texto);
+      if (o.stripeCon) base.stripe = o.stripeCon;
+    });
+    return base;
   }
+  /* Rango o unidades + opciones, para la carta y la constancia */
+  function detalle(a) { return [a.etiqueta].concat(a.extras || []).filter(Boolean).join(' + '); }
 
   function metodo() { return form.querySelector('input[name="metodo_pago"]:checked').value; }
 
   function actualizar() {
     var a = actual();
     var aviso = $('#aviso-cotizar');
+    var pago = $('#bloque-pago');
+    if (pago) pago.classList.toggle('oculto', !a);
+    var desg = $('#r-desglose');
+    if (desg) {
+      desg.classList.toggle('oculto', !(a && s.desglose));
+      if (a && s.desglose) desg.textContent = s.desglose.map(function (d) {
+        return d[0] + ': ' + P.dinero(d[1]) + (a.n ? ' × ' + a.n + ' = ' + P.dinero(d[1] * a.n) : '');
+      }).join(' · ');
+    }
     if (!a) {
       $('#r-precio').textContent = 'A cotizar';
       $('#r-precio-nota').textContent = 'Más de ' + max + ' ' + (s.etiquetaUnidad || 'trabajadores');
@@ -62,7 +115,7 @@ window.PineaConfigLista.then(function () {
     $('#bloque-encargo').classList.remove('oculto');
     aviso.classList.add('oculto');
     $('#r-precio').textContent = P.dinero(a.precio);
-    $('#r-precio-nota').textContent = 'IVA incluido' + (a.etiqueta ? ' · ' + a.etiqueta : '');
+    $('#r-precio-nota').textContent = 'IVA incluido' + (detalle(a) ? ' · ' + detalle(a) : '');
     btn.textContent = metodo() === 'Tarjeta'
       ? 'Pagar ' + P.dinero(a.precio) + ' con tarjeta'
       : 'Ver datos para transferencia';
@@ -78,7 +131,7 @@ window.PineaConfigLista.then(function () {
     var a = actual();
     if (!a) return;
     // Si cambia el precio o el rango, la carta es otra: hay que volver a leerla y aceptarla.
-    var clave = a.precio + '|' + a.etiqueta;
+    var clave = a.precio + '|' + detalle(a);
     if (ultimoRango !== null && ultimoRango !== clave) {
       cartaLeida = false;
       chkCarta.checked = false;
@@ -88,7 +141,7 @@ window.PineaConfigLista.then(function () {
       $('#carta-progreso').classList.remove('ok');
     }
     ultimoRango = clave;
-    textoCarta = E.generar({ servicio: s, precio: a.precio, rango: a.etiqueta, folio: folio, cliente: cliente() });
+    textoCarta = E.generar({ servicio: s, precio: a.precio, rango: a.etiqueta, extras: a.extras, folio: folio, cliente: cliente() });
     var pos = caja.scrollTop;
     caja.innerHTML = E.html(textoCarta);
     caja.scrollTop = pos;
@@ -141,9 +194,12 @@ window.PineaConfigLista.then(function () {
     });
   });
 
-  if (s.rangos) {
+  if (cajaOpc) P.$$('.opcion', cajaOpc).forEach(function (c) { c.addEventListener('change', actualizar); });
+  if (s.rangos || s.escalonado) {
     $('#campo-trabajadores').classList.remove('oculto');
     $('#lbl-trabajadores').textContent = 'Número de ' + (s.etiquetaUnidad || 'trabajadores');
+    var ay = $('#trabajadores-ayuda');
+    if (ay) ay.textContent = 'El precio se calcula solo según el número de ' + (s.etiquetaUnidad || 'trabajadores') + '.';
     inputN.required = true;
     var pre = parseInt(P.param('trabajadores'), 10);
     if (pre > 0) inputN.value = pre;
@@ -188,6 +244,7 @@ window.PineaConfigLista.then(function () {
     datos.folio = folio;
     datos.servicio = s.nombre;
     datos.rango = a.etiqueta || 'N/A';
+    datos.opciones = (a.extras && a.extras.length) ? a.extras.join(', ') : 'Ninguna';
     datos.precio_iva_incluido = P.dinero(a.precio);
     if (!datos.requiere_factura) datos.requiere_factura = 'No';
 
@@ -202,7 +259,7 @@ window.PineaConfigLista.then(function () {
 
     E.crearConstancia({
       folio: folio, texto: texto, firma: datos.firma, correo: datos.correo,
-      servicio: s, precio: a.precio, rango: a.etiqueta
+      servicio: s, precio: a.precio, rango: detalle(a)
     }).then(function (k) {
       E.guardar(k, texto);
       datos.carta_folio = k.folio;
@@ -256,7 +313,7 @@ window.PineaConfigLista.then(function () {
         (f[2] ? '<button type="button" class="copiar" data-copiar="' + P.esc(f[1]) + '">Copiar</button>' : '') + '</dd></div>';
     }).join('');
     var msg = 'Hola, envío mi comprobante de transferencia.\n' +
-      'Folio: ' + folio + '\nServicio: ' + s.nombre + (a.etiqueta ? ' (' + a.etiqueta + ')' : '') +
+      'Folio: ' + folio + '\nServicio: ' + s.nombre + (detalle(a) ? ' (' + detalle(a) + ')' : '') +
       '\nMonto: ' + P.dinero(a.precio) + '\nNombre: ' + datos.nombre;
     $('#btn-comprobante').href = P.wa(msg);
     form.classList.add('oculto');

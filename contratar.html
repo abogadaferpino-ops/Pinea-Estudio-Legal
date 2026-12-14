@@ -10,12 +10,12 @@
   <link rel="icon" href="assets/img/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261214b">
-  <script src="config.js?v=20261214b" defer></script>
-  <script src="assets/js/configuracion.js?v=20261214b" defer></script>
-  <script src="assets/js/app.js?v=20261214b" defer></script>
-  <script src="assets/js/encargo.js?v=20261214b" defer></script>
-  <script src="assets/js/contratar.js?v=20261214b" defer></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261214c">
+  <script src="config.js?v=20261214c" defer></script>
+  <script src="assets/js/configuracion.js?v=20261214c" defer></script>
+  <script src="assets/js/app.js?v=20261214c" defer></script>
+  <script src="assets/js/encargo.js?v=20261214c" defer></script>
+  <script src="assets/js/contratar.js?v=20261214c" defer></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -46,10 +46,14 @@
           <p id="r-hacemos"></p>
           <p><strong>Recibes:</strong> <span id="r-recibes"></span></p>
           <p id="r-entrega" class="ayuda"></p>
+          <div id="r-incluye" class="oculto"><p class="resumen-sub">Incluye:</p><ul id="r-incluye-lista"></ul></div>
+          <p id="r-condiciones" class="ayuda oculto"></p>
+          <div id="r-opciones" class="resumen-opciones oculto"></div>
           <div class="resumen-precio" aria-live="polite">
             <strong id="r-precio"></strong>
             <span id="r-precio-nota">IVA incluido</span>
           </div>
+          <p id="r-desglose" class="ayuda oculto" aria-live="polite"></p>
         </section>
 
         <!-- 2–4. Formulario -->
@@ -148,7 +152,7 @@
             </div>
           </div>
 
-          <fieldset>
+          <fieldset id="bloque-pago">
             <legend>Forma de pago</legend>
             <div class="metodos">
               <div class="metodo">
