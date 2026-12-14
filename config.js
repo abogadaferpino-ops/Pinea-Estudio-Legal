@@ -90,10 +90,14 @@ window.PINEA_CONFIG = {
   },
 
   testimonios: [
-    // Cuando tengas testimonios reales (con permiso del cliente), sustituye estos:
-    { texto: "Próximamente", autor: "", negocio: "" },
-    { texto: "Próximamente", autor: "", negocio: "" },
-    { texto: "Próximamente", autor: "", negocio: "" }
+    // Tomados de la encuesta de salida (respuestas anónimas, junio–septiembre 2026).
+    // Solo se corrigió la ortografía; no se cambió el sentido.
+    { texto: "Me ayudaste mucho, me explicaste todo muy bien y recibí más de lo que esperaba y planeaba. Por supuesto que te recomiendo.", autor: "Cliente del despacho", negocio: "Llegó por recomendación" },
+    { texto: "La confianza que transmites de que todo va a salir bien. Vales 1000, Fer.", autor: "Cliente del despacho", negocio: "Ya conocía a Fer" },
+    { texto: "La explicación de todo el tema para formular un contrato y cómo entendiste mi proyecto para hacerlo.", autor: "Cliente del despacho", negocio: "Llegó por recomendación" },
+    { texto: "La atención fue súper buena: le diste seguimiento adecuado y siempre estuviste atenta a las dudas que tuvimos.", autor: "Cliente del despacho", negocio: "Llegó por redes sociales" },
+    { texto: "La respuesta rápida, el acompañamiento y la aclaración de dudas.", autor: "Cliente del despacho", negocio: "Ya conocía a Fer" },
+    { texto: "La confianza y el profesionalismo que generas. Sigue así de profesional y con sencillez siempre.", autor: "Cliente del despacho", negocio: "Llegó por recomendación" }
   ],
 
   /* ---------- 8. Categorías ---------- */
