@@ -1,0 +1,10 @@
+# Cloudflare Pages: encabezados (equivalen a "headers" de vercel.json).
+# Las páginas, el CSS y el JS usan el caché por omisión de Cloudflare,
+# que siempre revisa si hay una versión nueva.
+/assets/img/*
+  Cache-Control: public, max-age=604800
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN

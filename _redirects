@@ -1,0 +1,6 @@
+# Cloudflare Pages: ligas cortas antiguas (equivalen a "redirects" de vercel.json)
+/crear            /encargo/crear          301
+/crear.html       /encargo/crear          301
+/verificar        /encargo/verificar      301
+/verificar.html   /encargo/verificar      301
+/encargo.js       /assets/js/encargo.js   301

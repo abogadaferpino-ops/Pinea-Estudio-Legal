@@ -62,7 +62,7 @@ window.PineaConfigLista.then(function () {
   E.generar = function (o) {
     var s = o.servicio, d = C.despacho, en = C.encargo || {};
     var cli = o.cliente || {};
-    var sitio = String(d.sitioWeb || '').replace(/\/+$/, '');
+    var sitio = String(d.sitioWeb || location.origin).replace(/\/+$/, '');
     var esLiga = window.PineaConfig && window.PineaConfig.modo === 'liga';
     // En una liga (#c=…) las páginas legales viven en la misma liga: se citan por su nombre.
     var urlPrivacidad = esLiga ? 'la sección «Aviso de privacidad» de la página de contratación de ' + d.nombre : sitio + '/privacidad.html';

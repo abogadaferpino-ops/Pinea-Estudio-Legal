@@ -3,7 +3,7 @@ window.PineaConfigLista.then(function () {
   'use strict';
   var P = window.Pinea, CFG = window.PineaConfig, $ = P.$, $$ = P.$$;
   // Dirección a la que regresa Stripe después del pago (la misma para todos los servicios y abogados)
-  var REDIRECCION = 'https://pinea-estudio-legal.vercel.app/encargo/gracias';
+  var REDIRECCION = location.origin + '/encargo/gracias';
   $$('[data-redireccion]').forEach(function (el) { el.textContent = REDIRECCION; });
   var CLAVE = 'pinea_crear_v1';
   var ULTIMO = 6; // último paso con datos; el 7 es «¡Listo!»

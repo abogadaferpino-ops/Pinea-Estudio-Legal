@@ -23,7 +23,7 @@ window.PINEA_CONFIG = {
     cedula: "13052819",
     ciudad: "Zacatecas, Zac.",
     zonas: "Zacatecas, Guadalupe y Calera",
-    sitioWeb: "https://pinea-estudio-legal.vercel.app", // cámbialo por tu dominio final
+    sitioWeb: "",   // vacío = la dirección donde esté publicada (Vercel, Cloudflare o tu dominio)
     logo: "assets/img/logo-verde-pino.png",          // logo para fondos claros
     logoClaro: "assets/img/logo-blanco-lino.png",    // logo para fondos oscuros
     isotipo: "assets/img/isotipo-verde-pino.png",
@@ -75,7 +75,7 @@ window.PINEA_CONFIG = {
      Cada vez que cambies el texto de encargo.js, sube la "version".   */
   encargo: {
     revisado: true,                  // false = la carta muestra "BORRADOR – revisar por la abogada"
-    version: "1.1 (diciembre 2026)",
+    version: "1.2 (diciembre 2026)",
     nombreLegal: "María Fernanda Pino Izaguirre",    // nombre completo como aparece en tu cédula
     domicilio: DOMICILIO,
     jurisdiccion: "Zacatecas, Zacatecas",
