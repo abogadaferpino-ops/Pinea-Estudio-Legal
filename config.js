@@ -218,6 +218,20 @@ window.PINEA_CONFIG = {
       precioDesde: 580
     },
     {
+      id: "contencion",
+      tipo: "compra",
+      categoria: "problema",
+      nombre: "Contención: resolver antes del juicio",
+      necesidad: "Ya surgió un conflicto con un trabajador y no quiero llegar a juicio",
+      pasando: "Hay un reclamo, una amenaza de demanda o un trabajador inconforme, y quieres resolverlo antes de que escale.",
+      hacemos: "En una asesoría revisamos el conflicto y diseñamos contigo una estrategia para resolverlo, cuidando tu tranquilidad y tu bolsillo.",
+      recibes: "Una estrategia clara con los pasos a seguir y un resumen de lectura rápida.",
+      entrega: "El resumen llega a tu correo después de la asesoría.",
+      noIncluye: ["La redacción de convenios, actas o avisos.", "Representación ante el Centro de Conciliación o el Tribunal Laboral.", "Pagos o cálculos de prestaciones."],
+      precio: 580,
+      stripe: "PENDIENTE"
+    },
+    {
       id: "rescision-laboral",
       tipo: "cotizacion",
       categoria: "problema",
@@ -249,6 +263,16 @@ window.PINEA_CONFIG = {
       precioDesde: 1160
     },
     {
+      id: "juicio-laboral",
+      tipo: "cotizacion",
+      categoria: "problema",
+      nombre: "Defensa en juicio laboral",
+      necesidad: "Me demandaron y necesito que me representen",
+      pasando: "Un extrabajador presentó una demanda ante el Tribunal Laboral y no hubo acuerdo en la conciliación.",
+      hacemos: "Te representamos y defendemos como patrón durante el juicio. El costo depende del caso en concreto.",
+      recibes: "Representación en el juicio y resúmenes de lectura rápida de cada etapa."
+    },
+    {
       id: "sociedades-actas",
       tipo: "cotizacion",
       categoria: "corporativo",
@@ -257,6 +281,16 @@ window.PINEA_CONFIG = {
       pasando: "Vas a asociarte, crecer o hacer cambios en tu sociedad.",
       hacemos: "Te ayudamos a elegir el tipo de sociedad y preparamos los documentos con el notario.",
       recibes: "Estatutos o actas listos y un resumen de lectura rápida."
+    },
+    {
+      id: "acuerdos-socios",
+      tipo: "cotizacion",
+      categoria: "corporativo",
+      nombre: "Acuerdos entre socios",
+      necesidad: "Tengo socios y quiero dejar claras las reglas",
+      pasando: "Emprendes con otras personas y no han puesto por escrito cómo deciden, cuánto aporta cada quien o qué pasa si alguien se va.",
+      hacemos: "Redactamos un acuerdo entre socios con lo que realmente pactaron.",
+      recibes: "Acuerdo listo para firmar y un resumen de lectura rápida."
     },
     {
       id: "contratos-civiles-mercantiles",
@@ -269,6 +303,46 @@ window.PINEA_CONFIG = {
       recibes: "Contrato listo para firmar y un resumen de lectura rápida."
     },
     {
+      id: "contratos-inmuebles",
+      tipo: "cotizacion",
+      categoria: "corporativo",
+      nombre: "Arrendamiento, compraventa y comodato",
+      necesidad: "Voy a rentar, prestar, comprar o vender un inmueble o un bien",
+      pasando: "Vas a rentar un local, prestar o vender un bien, o apartar una compra, y quieres que quede bien hecho.",
+      hacemos: "Redactamos tu contrato de arrendamiento, subarrendamiento, promesa de compraventa, compraventa o comodato.",
+      recibes: "Contrato listo para firmar y un resumen de lectura rápida."
+    },
+    {
+      id: "servicios-profesionales",
+      tipo: "cotizacion",
+      categoria: "corporativo",
+      nombre: "Contrato de prestación de servicios profesionales",
+      necesidad: "Contrato a un profesionista o presto mis servicios a una empresa",
+      pasando: "Trabajas con freelancers, consultores o proveedores, o tú eres uno, y no hay nada por escrito.",
+      hacemos: "Redactamos el contrato con el alcance, los pagos, los plazos y la confidencialidad que acordaron.",
+      recibes: "Contrato listo para firmar y un resumen de lectura rápida."
+    },
+    {
+      id: "obra-por-encargo",
+      tipo: "cotizacion",
+      categoria: "corporativo",
+      nombre: "Contrato de obra por encargo",
+      necesidad: "Encargué un libro, una canción, un software u otra obra",
+      pasando: "Le pediste a alguien crear una obra para ti (o tú la creas para otro) y no está claro de quién son los derechos.",
+      hacemos: "Redactamos el contrato de obra por encargo para libros, composiciones musicales, canciones, software, entre otros.",
+      recibes: "Contrato listo para firmar y un resumen de lectura rápida."
+    },
+    {
+      id: "confidencialidad",
+      tipo: "cotizacion",
+      categoria: "corporativo",
+      nombre: "Acuerdo de confidencialidad",
+      necesidad: "Voy a compartir información sensible de mi negocio",
+      pasando: "Vas a mostrar tu proyecto, tus clientes o tus procesos a un socio, proveedor o trabajador.",
+      hacemos: "Redactamos un acuerdo de confidencialidad a la medida de la información que vas a compartir.",
+      recibes: "Acuerdo listo para firmar y un resumen de lectura rápida."
+    },
+    {
       id: "profeco",
       tipo: "cotizacion",
       categoria: "corporativo",
@@ -277,6 +351,16 @@ window.PINEA_CONFIG = {
       pasando: "Vendes al público y no sabes si tus precios, garantías o contratos de adhesión cumplen.",
       hacemos: "Revisamos tus prácticas de venta y documentos frente a la Ley Federal de Protección al Consumidor.",
       recibes: "Recomendaciones y documentos ajustados, con un resumen de lectura rápida."
+    },
+    {
+      id: "representacion-profeco",
+      tipo: "cotizacion",
+      categoria: "corporativo",
+      nombre: "Representación ante PROFECO",
+      necesidad: "Un cliente presentó una queja ante PROFECO",
+      pasando: "Te llegó una queja o un citatorio de la Procuraduría Federal del Consumidor.",
+      hacemos: "Revisamos la queja, preparamos tu respuesta y te representamos en el procedimiento.",
+      recibes: "Representación ante PROFECO y un resumen de lectura rápida del resultado."
     },
     {
       id: "registro-marca",
@@ -289,6 +373,16 @@ window.PINEA_CONFIG = {
       recibes: "Dictamen de viabilidad, solicitud presentada y un resumen de lectura rápida."
     },
     {
+      id: "cotitularidad",
+      tipo: "cotizacion",
+      categoria: "marcas",
+      nombre: "Convenio de cotitularidad de marca",
+      necesidad: "Comparto una marca con otra persona",
+      pasando: "La marca es de dos o más personas y no han acordado quién puede usarla, licenciarla o qué pasa si se separan.",
+      hacemos: "Redactamos el convenio de cotitularidad con las reglas de uso y decisión sobre la marca.",
+      recibes: "Convenio listo para firmar y un resumen de lectura rápida."
+    },
+    {
       id: "aviso-privacidad",
       tipo: "cotizacion",
       categoria: "marcas",
@@ -297,6 +391,16 @@ window.PINEA_CONFIG = {
       pasando: "Pides nombres, teléfonos o correos y la ley te obliga a informar para qué los usas.",
       hacemos: "Redactamos tu aviso de privacidad según los datos que realmente tratas.",
       recibes: "Aviso integral y simplificado listos para publicar, y un resumen de lectura rápida."
+    },
+    {
+      id: "consentimiento-informado",
+      tipo: "cotizacion",
+      categoria: "marcas",
+      nombre: "Consentimiento informado",
+      necesidad: "Necesito que mis clientes o pacientes firmen su consentimiento",
+      pasando: "Ofreces servicios (de salud, estética, bienestar u otros) en los que tu cliente debe conocer y aceptar los riesgos antes de empezar.",
+      hacemos: "Redactamos tu formato de consentimiento informado de acuerdo con el servicio que prestas.",
+      recibes: "Formato listo para usar y un resumen de lectura rápida."
     }
   ]
 };
